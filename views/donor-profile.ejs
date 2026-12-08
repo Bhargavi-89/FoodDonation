@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>My Profile</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .profile-section {
+            margin-top: 30px;
+            max-width: 700px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-header h2 {
+            margin: 0;
+        }
+
+        .profile-row {
+            margin-bottom: 18px;
+        }
+
+        .profile-row label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .profile-row input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .profile-row input:disabled {
+            background: #f1f1f1;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        .edit-btn,
+        .save-btn,
+        .cancel-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            background: #007bff;
+        }
+
+        .edit-btn:hover {
+            background: #0069d9;
+        }
+
+        .save-btn {
+            background: #28a745;
+        }
+
+        .save-btn:hover {
+            background: #218838;
+        }
+
+        .cancel-btn {
+            background: #6c757d;
+            margin-left: 8px;
+        }
+
+        .cancel-btn:hover {
+            background: #5a6268;
+        }
+
+        .button-group {
+            margin-top: 10px;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/donor-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/donor-profile">
+            My Profile
+        </a>
+
+        <a href="/donate">
+            Donate Food
+        </a>
+
+        <a href="/my-donations">
+            My Donations
+        </a>
+
+        <a href="/verified-ngos">
+            Verified NGOs
+        </a>
+
+        <a href="/notifications">
+            Notifications
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <div class="main">
+
+        <div class="header">
+
+            <h1>
+                My Profile
+            </h1>
+
+            <p>
+                View and manage your donor profile.
+            </p>
+
+        </div>
+
+
+        <div class="profile-section">
+
+            <div class="profile-card">
+
+
+                <!-- PROFILE HEADER -->
+
+                <div class="profile-header">
+
+                    <h2>
+                        Profile Information
+                    </h2>
+
+                    <button
+                        type="button"
+                        class="edit-btn"
+                        id="editButton"
+                        onclick="enableEdit()">
+
+                        Edit Profile
+
+                    </button>
+
+                </div>
+
+
+                <!-- NAME -->
+
+                <div class="profile-row">
+
+                    <label for="name">
+                        Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        disabled
+                    >
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="profile-row">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        disabled
+                    >
+
+                </div>
+
+
+                <!-- PHONE -->
+
+                <div class="profile-row">
+
+                    <label for="phone">
+                        Phone
+                    </label>
+
+                    <input
+                        type="text"
+                        id="phone"
+                        disabled
+                    >
+
+                </div>
+
+
+                <!-- ROLE -->
+
+                <div class="profile-row">
+
+                    <label for="role">
+                        Role
+                    </label>
+
+                    <input
+                        type="text"
+                        id="role"
+                        disabled
+                    >
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="profile-row">
+
+                    <label for="status">
+                        Account Status
+                    </label>
+
+                    <input
+                        type="text"
+                        id="status"
+                        disabled
+                    >
+
+                </div>
+
+
+                <!-- EDIT BUTTONS -->
+
+                <div
+                    class="button-group"
+                    id="editButtons"
+                    style="display: none;">
+
+                    <button
+                        type="button"
+                        class="save-btn"
+                        id="saveButton"
+                        onclick="updateProfile()">
+
+                        Save Changes
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="cancel-btn"
+                        onclick="cancelEdit()">
+
+                        Cancel
+
+                    </button>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+
+                <div
+                    id="message"
+                    class="message">
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ======================================================
+// LOAD PROFILE
+// ======================================================
+
+async function loadProfile() {
+
+    const message =
+        document.getElementById("message");
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/user/profile",
+                {
+                    method: "GET",
+                    credentials: "include",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        console.log(
+            "Profile API response:",
+            result
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Failed to load profile"
+            );
+
+        }
+
+
+        // Fill profile fields
+
+        document.getElementById("name").value =
+            result.name || "";
+
+        document.getElementById("email").value =
+            result.email || "";
+
+        document.getElementById("phone").value =
+            result.phone || "";
+
+        document.getElementById("role").value =
+            result.role || "";
+
+        document.getElementById("status").value =
+            result.status || "";
+
+
+        message.innerText =
+            "Profile loaded successfully.";
+
+        message.style.color =
+            "green";
+
+
+    } catch (error) {
+
+        console.error(
+            "Profile Loading Error:",
+            error
+        );
+
+
+        message.innerText =
+            "Failed to load profile: " +
+            error.message;
+
+        message.style.color =
+            "red";
+
+    }
+
+}
+
+
+// ======================================================
+// ENABLE EDIT MODE
+// ======================================================
+
+function enableEdit() {
+
+    document.getElementById("name").disabled =
+        false;
+
+    document.getElementById("phone").disabled =
+        false;
+
+
+    document.getElementById("editButton").style.display =
+        "none";
+
+    document.getElementById("editButtons").style.display =
+        "block";
+
+
+    document.getElementById("message").innerText =
+        "";
+
+
+    document.getElementById("name").focus();
+
+}
+
+
+// ======================================================
+// CANCEL EDIT
+// ======================================================
+
+function cancelEdit() {
+
+    // Reload original values from database
+
+    loadProfile();
+
+
+    document.getElementById("name").disabled =
+        true;
+
+    document.getElementById("phone").disabled =
+        true;
+
+
+    document.getElementById("editButton").style.display =
+        "block";
+
+    document.getElementById("editButtons").style.display =
+        "none";
+
+
+    document.getElementById("message").innerText =
+        "";
+
+}
+
+
+// ======================================================
+// UPDATE PROFILE
+// ======================================================
+
+async function updateProfile() {
+
+    const nameInput =
+        document.getElementById("name");
+
+    const phoneInput =
+        document.getElementById("phone");
+
+    const message =
+        document.getElementById("message");
+
+    const saveButton =
+        document.getElementById("saveButton");
+
+
+    const name =
+        nameInput.value.trim();
+
+    const phone =
+        phoneInput.value.trim();
+
+
+    if (!name) {
+
+        message.innerText =
+            "Name is required.";
+
+        message.style.color =
+            "red";
+
+        nameInput.focus();
+
+        return;
+
+    }
+
+
+    if (!phone) {
+
+        message.innerText =
+            "Phone number is required.";
+
+        message.style.color =
+            "red";
+
+        phoneInput.focus();
+
+        return;
+
+    }
+
+
+    try {
+
+        saveButton.disabled =
+            true;
+
+        saveButton.innerText =
+            "Saving...";
+
+
+        const response =
+            await fetch(
+                "/api/user/profile",
+                {
+                    method: "PUT",
+
+                    credentials: "include",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json",
+
+                        "Accept":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        name: name,
+                        phone: phone
+                    })
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        console.log(
+            "Update API response:",
+            result
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Failed to update profile"
+            );
+
+        }
+
+
+        message.innerText =
+            "Profile updated successfully.";
+
+        message.style.color =
+            "green";
+
+
+        // Disable editing
+
+        nameInput.disabled =
+            true;
+
+        phoneInput.disabled =
+            true;
+
+
+        document.getElementById("editButton").style.display =
+            "block";
+
+        document.getElementById("editButtons").style.display =
+            "none";
+
+
+        // Reload latest data
+
+        await loadProfile();
+
+
+    } catch (error) {
+
+        console.error(
+            "Profile Update Error:",
+            error
+        );
+
+
+        message.innerText =
+            "Failed to update profile: " +
+            error.message;
+
+        message.style.color =
+            "red";
+
+    } finally {
+
+        saveButton.disabled =
+            false;
+
+        saveButton.innerText =
+            "Save Changes";
+
+    }
+
+}
+
+
+// ======================================================
+// LOAD PROFILE WHEN PAGE OPENS
+// ======================================================
+
+window.addEventListener(
+    "load",
+    function () {
+
+        loadProfile();
+
+    }
+);
+
+
+</script>
+
+
+</body>
+
+</html>

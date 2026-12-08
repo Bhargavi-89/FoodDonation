@@ -1,0 +1,26 @@
+{
+    "Random Forest": {
+        "Accuracy": 82.76,
+        "Precision": 82.99,
+        "Recall": 82.76,
+        "F1-score": 82.76
+    },
+    "Extra Trees": {
+        "Accuracy": 89.66,
+        "Precision": 86.59,
+        "Recall": 89.66,
+        "F1-score": 88.08
+    },
+    "Gradient Boosting": {
+        "Accuracy": 86.21,
+        "Precision": 83.5,
+        "Recall": 86.21,
+        "F1-score": 84.62
+    },
+    "Hist Gradient Boosting": {
+        "Accuracy": 89.66,
+        "Precision": 86.59,
+        "Recall": 89.66,
+        "F1-score": 88.08
+    }
+}

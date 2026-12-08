@@ -1,0 +1,6 @@
+ngo,foodName,quantity,unit,requiredDate,status,createdAt,updatedAt,isTestData,fulfilledQuantity,fulfilledAt,peopleToFeed,dataType,needsReview,missingCreatedAt,eligibleForTrainingReview,hasFulfillmentOutcome
+6a9c1af12e153c66f7b4d0c5,rice,20,packets,2026-09-29 00:00:00+00:00,pending,2026-09-26 15:06:54.976000+00:00,2026-09-26 15:06:54.976000+00:00,False,,,,genuine,False,False,True,False
+6a9c1af12e153c66f7b4d0c5,pasta,100,packets,2026-10-21 00:00:00+00:00,pending,2026-10-14 14:16:16.731000+00:00,2026-10-14 14:16:16.731000+00:00,True,,,,test,False,False,False,False
+6a9c1af12e153c66f7b4d0c5,biryani,20,kg,2026-10-18 00:00:00+00:00,pending,2026-10-17 15:44:46.502000+00:00,2026-10-17 15:44:46.502000+00:00,False,,,80.0,genuine,False,False,True,False
+6a9c1af12e153c66f7b4d0c5,rice,100,meals,2026-10-21 00:00:00+00:00,fulfilled,2026-10-20 06:58:50.063000+00:00,2026-10-20 15:32:42.315000+00:00,False,100.0,2026-10-20 15:32:42.306000+00:00,100.0,genuine,False,False,True,True
+6a9c1af12e153c66f7b4d0c5,chapathi curry,100,meals,2026-10-29 00:00:00+00:00,pending,2026-10-28 08:39:10.431000+00:00,2026-10-28 08:39:10.431000+00:00,False,,,100.0,genuine,False,False,True,False

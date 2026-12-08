@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NGO Verification</title>
+    <link rel="stylesheet" href="/dashboard.css">
+    <style>
+    .ngo-action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .verify-btn,
+    .reject-btn {
+        padding: 11px 24px;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.25s ease,
+                    transform 0.25s ease,
+                    box-shadow 0.25s ease;
+    }
+
+    .verify-btn {
+        background: linear-gradient(135deg, #2e7d32, #43a047);
+        box-shadow: 0 3px 8px rgba(46, 125, 50, 0.2);
+    }
+
+    .verify-btn:hover {
+        background: #1b5e20;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(46, 125, 50, 0.3);
+    }
+
+    .reject-btn {
+        background: linear-gradient(135deg, #c62828, #e53935);
+        box-shadow: 0 3px 8px rgba(198, 40, 40, 0.2);
+    }
+
+    .reject-btn:hover {
+        background: #b71c1c;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(198, 40, 40, 0.3);
+    }
+
+    .verify-btn:active,
+    .reject-btn:active {
+        transform: scale(0.97);
+    }
+
+    .verify-btn:focus-visible,
+    .reject-btn:focus-visible {
+        outline: 3px solid #333;
+        outline-offset: 3px;
+    }
+</style>
+
+</head>
+ 
+
+<body>
+
+<div class="dashboard">
+
+    <div class="sidebar">
+
+        <div class="logo">Food Donation</div>
+
+        <a href="/admin-dashboard">Dashboard</a>
+        <a href="/users">Users</a>
+        <a href="/ngo-verification">NGO Verification</a>
+        <a href="/volunteer-verification">Volunteer Verification</a>
+        <a href="/admin-donations">Donations</a>
+        <a href="/reports">Reports</a>
+        <a href="/settings">Settings</a>
+        <a href="/logout">Logout</a>
+
+    </div>
+
+
+    <div class="main">
+
+        <div class="header">
+            <h1>NGO Verification</h1>
+            <p>Review and verify registered NGOs.</p>
+        </div>
+
+
+        <div id="ngoList" class="cards">
+
+            <p>Loading NGOs...</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function loadNGOs() {
+
+    try {
+
+        const response = await fetch("/api/admin/ngos");
+
+        if (!response.ok) {
+            throw new Error("Failed to load NGOs");
+        }
+
+        const ngos = await response.json();
+
+        const ngoList = document.getElementById("ngoList");
+
+
+        if (ngos.length === 0) {
+
+            ngoList.innerHTML =
+                "<p>No pending NGO verification requests.</p>";
+
+            return;
+        }
+
+
+        ngoList.innerHTML = ngos.map(ngo => `
+
+            <div class="card">
+
+                <h3>${ngo.name}</h3>
+
+                <p>
+                    <strong>Email:</strong>
+                    ${ngo.email}
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    ${ngo.phone}
+                </p>
+
+                <p>
+                    <strong>Registration Number:</strong>
+                    ${ngo.registrationNumber || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Address:</strong>
+                    ${ngo.address || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    ${ngo.description || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Food Capacity:</strong>
+                    ${ngo.capacity || 0}
+                </p>
+
+                <p>
+                    <strong>Operating Area:</strong>
+                    ${ngo.operatingArea || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Verification Score:</strong>
+                    ${ngo.verificationScore || 0}/100
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${ngo.status}
+                </p>
+                <div class="ngo-action-buttons">
+
+    <button
+        class="verify-btn"
+        onclick="verifyNGO('${ngo._id}')">
+        Verify NGO
+    </button>
+
+    <button
+        class="reject-btn"
+        onclick="rejectNGO('${ngo._id}')">
+        Reject NGO
+    </button>
+
+</div>
+
+            </div>
+
+        `).join("");
+
+    }
+
+    catch (error) {
+
+        console.log("NGO Loading Error:", error);
+
+        document.getElementById("ngoList").innerHTML =
+            "<p>Failed to load NGOs.</p>";
+
+    }
+
+}
+
+
+async function verifyNGO(id) {
+
+    const remarks = prompt(
+        "Enter verification remarks:",
+        "NGO verified by admin"
+    );
+
+    if (remarks === null) {
+        return;
+    }
+
+
+    try {
+
+        const response = await fetch(
+            "/api/admin/ngo/verify/" + id,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    remarks: remarks
+                })
+            }
+        );
+
+
+        const data = await response.json();
+
+        alert(data.message);
+
+        if (response.ok) {
+            loadNGOs();
+        }
+
+    }
+
+    catch (error) {
+
+        console.log("Verify Error:", error);
+
+        alert("Failed to verify NGO");
+
+    }
+
+}
+
+
+async function rejectNGO(id) {
+
+    const remarks = prompt(
+        "Enter rejection remarks:",
+        "NGO verification rejected by admin"
+    );
+
+    if (remarks === null) {
+        return;
+    }
+
+
+    try {
+
+        const response = await fetch(
+            "/api/admin/ngo/reject/" + id,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    remarks: remarks
+                })
+            }
+        );
+
+
+        const data = await response.json();
+
+        alert(data.message);
+
+        if (response.ok) {
+            loadNGOs();
+        }
+
+    }
+
+    catch (error) {
+
+        console.log("Reject Error:", error);
+
+        alert("Failed to reject NGO");
+
+    }
+
+}
+
+
+loadNGOs();
+
+</script>
+
+</body>
+</html>

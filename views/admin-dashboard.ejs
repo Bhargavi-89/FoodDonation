@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+        .ngo-section {
+            margin-top: 30px;
+        }
+
+        .ngo-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .ngo-card h3 {
+            margin-top: 0;
+        }
+
+        .ngo-info {
+            margin: 8px 0;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .pending {
+            color: orange;
+        }
+
+        .verify-btn,
+.reject-btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    transition: all 0.25s ease;
+}
+
+.verify-btn {
+    background: linear-gradient(135deg, #2e7d32, #43a047);
+    box-shadow: 0 3px 8px rgba(46, 125, 50, 0.25);
+}
+
+.verify-btn:hover {
+    background: #1b5e20;
+    transform: translateY(-2px);
+}
+
+.reject-btn {
+    background: linear-gradient(135deg, #c62828, #e53935);
+    box-shadow: 0 3px 8px rgba(198, 40, 40, 0.25);
+}
+
+.reject-btn:hover {
+    background: #b71c1c;
+    transform: translateY(-2px);
+}
+
+.verify-btn:active,
+.reject-btn:active {
+    transform: scale(0.97);
+}
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/admin-dashboard">Dashboard</a>
+        <a href="/users">Users</a>
+        <a href="/ngo-verification">NGO Verification</a>
+        <a href="/volunteer-verification">
+            Volunteer Verification
+        </a>
+        <a href="/admin-donations">Donations</a>
+        <a href="/reports">Reports</a>
+        <a href="/settings">Settings</a>
+        <a href="/logout">Logout</a>
+
+    </div>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+        <div class="header">
+
+            <h1>Admin Dashboard</h1>
+
+            <p>
+                Manage users, NGOs, volunteers and food donations.
+            </p>
+
+        </div>
+
+
+        <!-- ================= DASHBOARD CARDS ================= -->
+
+        <div class="cards">
+
+    <div class="card">
+        <h3>
+            <a href="/ngo-verification" class="card-link">
+                NGO Verification
+            </a>
+        </h3>
+        <p>Verify or reject registered NGOs.</p>
+    </div>
+
+    <div class="card">
+        <h3>
+            <a href="/volunteer-verification" class="card-link">
+                Volunteer Verification
+            </a>
+        </h3>
+        <p>Verify registered volunteers.</p>
+    </div>
+
+    <div class="card">
+        <h3>
+            <a href="/users" class="card-link">
+                User Management
+            </a>
+        </h3>
+        <p>View and manage all registered users.</p>
+    </div>
+
+</div>
+    </div>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    // ===============================
+    // Load Pending NGOs
+    // ===============================
+
+    async function loadNGOs() {
+
+        try {
+
+            const response =
+                await fetch("/api/admin/ngos");
+
+            const ngos =
+                await response.json();
+
+
+            const ngoList =
+                document.getElementById("ngoList");
+
+
+            if (!response.ok) {
+
+                ngoList.innerHTML =
+                    "<p>Failed to load NGOs.</p>";
+
+                return;
+
+            }
+
+
+            if (ngos.length === 0) {
+
+                ngoList.innerHTML =
+                    "<p>No pending NGOs.</p>";
+
+                return;
+
+            }
+
+
+            ngoList.innerHTML = "";
+
+
+            ngos.forEach(ngo => {
+
+                const card =
+                    document.createElement("div");
+
+                card.className = "ngo-card";
+
+
+                card.innerHTML = `
+
+                    <h3>${ngo.name}</h3>
+
+                    <div class="ngo-info">
+                        <strong>Email:</strong>
+                        ${ngo.email}
+                    </div>
+
+                    <div class="ngo-info">
+                        <strong>Phone:</strong>
+                        ${ngo.phone}
+                    </div>
+
+                    <div class="ngo-info">
+                        <strong>Registration Number:</strong>
+                        ${ngo.registrationNumber}
+                    </div>
+
+                    <div class="ngo-info">
+                        <strong>Address:</strong>
+                        ${ngo.address}
+                    </div>
+
+                    <div class="ngo-info">
+                        <strong>Description:</strong>
+                        ${ngo.description}
+                    </div>
+
+                    <div class="ngo-info">
+                        <strong>Food Capacity:</strong>
+                        ${ngo.capacity}
+                    </div>
+
+                    <div class="ngo-info">
+                        <strong>Operating Area:</strong>
+                        ${ngo.operatingArea}
+                    </div>
+
+                    <div class="ngo-info">
+                        <strong>Verification Score:</strong>
+                        ${ngo.verificationScore}/100
+                    </div>
+
+                    <div class="ngo-info status pending">
+                        Status: ${ngo.status}
+                    </div>
+
+                    <br>
+
+                    <button
+                        class="verify-btn"
+                        onclick="verifyNGO('${ngo._id}')">
+                        Verify
+                    </button>
+
+                    <button
+                        class="reject-btn"
+                        onclick="rejectNGO('${ngo._id}')">
+                        Reject
+                    </button>
+
+                `;
+
+
+                ngoList.appendChild(card);
+
+            });
+
+
+        } catch (error) {
+
+            console.log(
+                "Load NGO Error:",
+                error
+            );
+
+            document.getElementById("ngoList").innerHTML =
+                "<p>Unable to load NGOs.</p>";
+
+        }
+
+    }
+
+
+    // ===============================
+    // Verify NGO
+    // ===============================
+
+    async function verifyNGO(id) {
+
+        const remarks =
+            prompt(
+                "Enter verification remarks:",
+                "NGO verified by admin"
+            );
+
+
+        if (remarks === null) {
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/admin/ngo/verify/${id}`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            remarks
+                        })
+                    }
+                );
+
+
+            const result =
+                await response.json();
+
+
+            document.getElementById("message").innerText =
+                result.message;
+
+
+            if (response.ok) {
+
+                loadNGOs();
+
+            }
+
+        } catch (error) {
+
+            console.log(
+                "Verify NGO Error:",
+                error
+            );
+
+        }
+
+    }
+
+
+    // ===============================
+    // Reject NGO
+    // ===============================
+
+    async function rejectNGO(id) {
+
+        const remarks =
+            prompt(
+                "Enter rejection reason:",
+                "NGO verification rejected"
+            );
+
+
+        if (remarks === null) {
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/admin/ngo/reject/${id}`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            remarks
+                        })
+                    }
+                );
+
+
+            const result =
+                await response.json();
+
+
+            document.getElementById("message").innerText =
+                result.message;
+
+
+            if (response.ok) {
+
+                loadNGOs();
+
+            }
+
+        } catch (error) {
+
+            console.log(
+                "Reject NGO Error:",
+                error
+            );
+
+        }
+
+    }
+
+
+    // ===============================
+    // Load NGOs When Page Opens
+    // ===============================
+
+    loadNGOs();
+
+</script>
+
+</body>
+
+</html>

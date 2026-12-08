@@ -1,0 +1,4 @@
+ngo,weekStart,totalPeopleToFeed,previousWeekDemand,previous2WeekDemand,weekOfYear,month
+6a9c1af12e153c66f7b4d0c5,2026-10-12 00:00:00+00:00,80.0,,,42,10
+6a9c1af12e153c66f7b4d0c5,2026-10-19 00:00:00+00:00,100.0,80.0,,43,10
+6a9c1af12e153c66f7b4d0c5,2026-10-26 00:00:00+00:00,100.0,100.0,80.0,44,10

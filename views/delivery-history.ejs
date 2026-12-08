@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Delivery History</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .history-container {
+            padding: 20px;
+        }
+
+        .delivery-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .delivery-card h2 {
+            margin-top: 0;
+        }
+
+        .delivery-card p {
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        #message {
+            padding: 15px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/volunteer-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/volunteer-details">
+            My Details
+        </a>
+
+        <a href="/available-tasks">
+            Available Tasks
+        </a>
+
+        <a href="/my-assignments">
+            My Assignments
+        </a>
+
+        <a href="/delivery-history">
+            Delivery History
+        </a>
+
+        <a href="/volunteer-profile">
+            Profile
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+
+    <div class="main">
+
+        <div class="header">
+
+            <h1>Delivery History</h1>
+
+            <p>
+                View the food deliveries you have completed.
+            </p>
+
+        </div>
+
+
+        <div class="history-container">
+
+            <div id="message">
+                Loading delivery history...
+            </div>
+
+            <div id="deliveries"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function loadDeliveryHistory() {
+
+    try {
+
+        const response = await fetch(
+            "/api/donations/volunteer/delivery-history"
+        );
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            document.getElementById("message").innerText =
+                data.message || "Failed to load delivery history";
+
+            return;
+        }
+
+
+        const deliveries = data;
+
+        const container =
+            document.getElementById("deliveries");
+
+        const message =
+            document.getElementById("message");
+
+
+        container.innerHTML = "";
+
+
+        if (deliveries.length === 0) {
+
+            message.innerText =
+                "You have not completed any deliveries yet.";
+
+            return;
+        }
+
+
+        message.innerText =
+            "Your completed deliveries:";
+
+
+        deliveries.forEach(delivery => {
+
+            const card =
+                document.createElement("div");
+
+            card.className = "delivery-card";
+
+
+            card.innerHTML = `
+
+                <h2>
+                    ${delivery.foodName}
+                </h2>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    ${delivery.quantity} ${delivery.unit}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    ${delivery.description || "No description"}
+                </p>
+
+                <p>
+                    <strong>Pickup Address:</strong>
+                    ${delivery.pickupAddress}
+                </p>
+
+                <p>
+                    <strong>Delivery Address:</strong>
+                    ${delivery.deliveryAddress || "Not available"}
+                </p>
+
+                <p>
+                    <strong>Donor:</strong>
+                    ${delivery.donor ? delivery.donor.name : "N/A"}
+                </p>
+
+                <p>
+                    <strong>NGO:</strong>
+                    ${delivery.ngo ? delivery.ngo.name : "N/A"}
+                </p>
+
+                <p>
+                    <strong>Expiry Time:</strong>
+                    ${new Date(delivery.expiryTime).toLocaleString()}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    <span class="status">
+                        ${delivery.status}
+                    </span>
+
+                </p>
+
+            `;
+
+
+            container.appendChild(card);
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+
+        document.getElementById("message").innerText =
+            "Failed to connect to server.";
+
+    }
+
+}
+
+
+loadDeliveryHistory();
+
+</script>
+
+</body>
+
+</html>

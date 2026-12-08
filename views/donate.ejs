@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+
+    <title>Donate Food</title>
+
+    <link
+        rel="stylesheet"
+        href="/dashboard.css"
+    >
+    <style>
+body {
+    background: #f4f8f5;
+    color: #263238;
+    font-family: Arial, sans-serif;
+}
+
+.main {
+    padding: 25px;
+}
+
+.main .header {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    padding: 20px 24px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.main .header h1 {
+    color: #2e7d32;
+    font-size: 26px;
+    margin: 0 0 8px;
+}
+
+.main .header p {
+    color: #607d68;
+    font-size: 14px;
+    margin: 0;
+}
+
+.main .card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.main form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #37474f;
+    margin: 12px 0 6px;
+}
+
+.main form input:not([type="hidden"]),
+.main form select,
+.main form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d5dfd7;
+    border-radius: 7px;
+    background: #fff;
+    color: #263238;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.main form textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.main form input:focus,
+.main form select:focus,
+.main form textarea:focus {
+    outline: none;
+    border-color: #43a047;
+    box-shadow: 0 0 0 3px rgba(67,160,71,0.12);
+}
+
+.meal-estimate {
+    margin-top: 10px;
+    padding: 11px 14px;
+    background: #f1f8f2;
+    border: 1px solid #c8dfca;
+    border-radius: 8px;
+    color: #2e7d32;
+    font-size: 14px;
+}
+
+.meal-estimate strong {
+    font-size: 16px;
+}
+
+.recommendation-section {
+    margin-top: 20px;
+    padding: 17px;
+    background: #f7faf7;
+    border: 1px solid #d5e5d7;
+    border-radius: 10px;
+}
+
+.recommendation-section h3 {
+    margin: 0 0 8px;
+    color: #2e7d32;
+    font-size: 18px;
+}
+
+.recommendation-section p {
+    color: #607d68;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.recommend-btn,
+.select-ngo-btn,
+.main form button[type="submit"] {
+    padding: 10px 17px;
+    background: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.recommend-btn:hover,
+.select-ngo-btn:hover,
+.main form button[type="submit"]:hover {
+    background: #1b5e20;
+}
+
+.recommend-btn:disabled {
+    background: #9e9e9e;
+    cursor: not-allowed;
+}
+
+.recommendation-card {
+    background: white;
+    border: 1px solid #dce5dd;
+    padding: 14px;
+    margin-top: 12px;
+    border-radius: 9px;
+}
+
+.recommendation-card:first-child {
+    border: 2px solid #43a047;
+}
+
+.recommendation-card h4 {
+    color: #2e7d32;
+    margin: 0 0 9px;
+    font-size: 16px;
+}
+
+.recommendation-card p {
+    font-size: 13px;
+}
+
+.recommendation-score {
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+#recommendationMessage {
+    margin-top: 12px;
+    color: #2e7d32;
+    font-size: 13px;
+}
+
+.main form button[type="submit"] {
+    margin-top: 18px;
+    padding: 11px 23px;
+    font-size: 14px;
+}
+
+.recommend-btn:focus-visible,
+.select-ngo-btn:focus-visible,
+.main form button:focus-visible {
+    outline: 3px solid #81c784;
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .main {
+        padding: 15px;
+    }
+
+    .main .card {
+        padding: 16px;
+    }
+
+    .main .header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+   
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <div class="sidebar">
+
+        <div class="logo">
+
+            Food Donation
+
+        </div>
+
+
+        <a href="/donor-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/donor-profile">
+            My Profile
+        </a>
+       <a href="/donate">Donate for This Request</a>
+
+        <a href="/my-donations">
+            My Donations
+        </a>
+
+        <a href="/verified-ngos">
+            Verified NGOs
+        </a>
+
+        <a href="/notifications">
+            Notifications
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+
+    <div class="main">
+
+
+        <div class="header">
+
+            <h1>Donate Food</h1>
+            <div id="foodRequestInfo" class="meal-estimate" style="display:none;"></div>
+
+            <p>
+                Donate food to a verified NGO and help serve people in need.
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+
+            
+
+        <form method="POST" action="/api/donations">
+
+    <!-- Hidden request ID -->
+    <input
+        type="hidden"
+        id="requestId"
+        name="requestId"
+        value=""
+    >
+
+    <label>Selected NGO</label>
+
+    <select name="ngo" id="ngo" required>
+        <option value="">Select NGO</option>
+    </select>
+
+    <br><br>
+
+    <label>Food Name</label>
+
+    <input
+        type="text"
+        id="foodName"
+        name="foodName"
+        value="<%= foodName || '' %>"
+        required
+    >
+
+    <div id="foodRequestInfo" style="display: none;"></div>
+
+    <br><br>
+
+
+
+
+
+                <label>
+                    Quantity
+                </label>
+
+
+                <input
+                    type="number"
+                    name="quantity"
+                    id="quantity"
+                    min="1"
+                    placeholder="Enter quantity"
+                    required
+                >
+
+
+                <br><br>
+
+
+
+                <label>
+                    Unit
+                </label>
+
+
+                <select
+                    name="unit"
+                    id="unit"
+                >
+
+                    <option value="meals">
+                        Meals
+                    </option>
+
+                    <option value="kg">
+                        Kg
+                    </option>
+
+                    <option value="packets">
+                        Packets
+                    </option>
+
+                    <option value="items">
+                        Items
+                    </option>
+
+                </select>
+
+
+
+                <input
+                    type="hidden"
+                    name="estimatedMeals"
+                    id="estimatedMeals"
+                    value="0"
+                >
+
+
+
+                <div
+                    id="mealEstimate"
+                    class="meal-estimate"
+                >
+
+                    Estimated meals will appear here.
+
+                </div>
+
+
+                <br>
+
+
+
+                <label>
+                    Description
+                </label>
+
+
+                <textarea
+                    name="description"
+                    placeholder="Enter additional details about the food"
+                ></textarea>
+
+
+                <br><br>
+
+
+
+                <label>
+                    Pickup Address
+                </label>
+
+
+                <textarea
+                    name="pickupAddress"
+                    id="pickupAddress"
+                    placeholder="Enter the address where the food can be collected"
+                    required
+                ></textarea>
+
+
+
+                <!-- =========================================
+                     NGO RECOMMENDATION
+                ========================================== -->
+
+
+                <div
+                    class="recommendation-section"
+                >
+
+
+                    <h3>
+                        Find Suitable NGO
+                    </h3>
+
+
+                    <p>
+                        Get recommendations based on
+                        estimated people served and
+                        pickup location.
+                    </p>
+
+
+                    <button
+                        type="button"
+                        class="recommend-btn"
+                        id="recommendBtn"
+                        onclick="getRecommendations()"
+                    >
+
+                        Get NGO Recommendations
+
+                    </button>
+
+
+                    <div
+                        id="recommendationMessage"
+                    ></div>
+
+
+                    <div
+                        id="recommendations"
+                    ></div>
+
+
+                </div>
+
+
+
+                <br>
+
+
+
+                <label>
+                    Expiry Time
+                </label>
+
+
+                <input
+                    type="datetime-local"
+                    name="expiryTime"
+                    required
+                >
+
+
+                <br><br>
+
+
+
+                <button type="submit">
+                    Donate Food
+                </button>
+
+
+            </form>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =====================================================
+   LOAD VERIFIED NGOs
+===================================================== */
+
+async function loadNGOs() {
+    try {
+        const response = await fetch("/api/ngos/verified");
+
+        if (!response.ok) {
+            throw new Error("Unable to load verified NGOs");
+        }
+
+        const ngos = await response.json();
+
+        const select = document.getElementById("ngo");
+
+        // Keep the existing default option
+        select.innerHTML = '<option value="">Select NGO</option>';
+
+        ngos.forEach(ngo => {
+            const option = document.createElement("option");
+
+            option.value = ngo._id;
+            option.textContent = ngo.name;
+
+            select.appendChild(option);
+        });
+
+        // Read the selected NGO from the URL
+        const params = new URLSearchParams(window.location.search);
+
+        const selectedNGO = params.get("ngo");
+
+        if (selectedNGO) {
+            select.value = selectedNGO;
+        }
+
+    } catch (error) {
+        console.log("Error loading NGOs:", error);
+    }
+}
+/* =====================================================
+   CALCULATE ESTIMATED PEOPLE SERVED
+===================================================== */
+
+function calculateMeals() {
+
+    const quantity =
+        Number(
+            document.getElementById(
+                "quantity"
+            ).value
+        );
+
+
+    const unit =
+        document.getElementById(
+            "unit"
+        ).value;
+
+
+    const estimate =
+        document.getElementById(
+            "mealEstimate"
+        );
+
+
+    const estimatedMeals =
+        document.getElementById(
+            "estimatedMeals"
+        );
+
+
+    if (
+        !quantity ||
+        quantity <= 0
+    ) {
+
+        estimate.innerHTML =
+            "Estimated meals will appear here.";
+
+
+        estimatedMeals.value =
+            0;
+
+
+        return;
+
+    }
+
+
+    let meals = 0;
+
+
+    if (unit === "meals") {
+
+        meals =
+            quantity;
+
+    }
+
+
+    else if (unit === "kg") {
+
+        meals =
+            quantity * 5;
+
+    }
+
+
+    else if (unit === "packets") {
+
+        meals =
+            quantity;
+
+    }
+
+
+    else if (unit === "items") {
+
+        meals =
+            quantity;
+
+    }
+
+
+    estimate.innerHTML =
+        "Estimated people served: " +
+        "<strong>" +
+        meals +
+        "</strong>";
+
+
+    /*
+     * Save calculated value
+     * for backend submission.
+     */
+
+    estimatedMeals.value =
+        meals;
+
+}
+
+
+/* =====================================================
+   GET NGO RECOMMENDATIONS
+===================================================== */
+
+async function getRecommendations() {
+
+
+    const quantity =
+        document.getElementById(
+            "quantity"
+        ).value;
+
+
+    const estimatedMeals =
+        document.getElementById(
+            "estimatedMeals"
+        ).value;
+
+
+    const pickupAddress =
+        document.getElementById(
+            "pickupAddress"
+        ).value.trim();
+
+
+    const message =
+        document.getElementById(
+            "recommendationMessage"
+        );
+
+
+    const container =
+        document.getElementById(
+            "recommendations"
+        );
+
+
+    const button =
+        document.getElementById(
+            "recommendBtn"
+        );
+
+
+    /* =================================================
+       VALIDATE QUANTITY
+    ================================================= */
+
+    if (
+        !quantity ||
+        Number(quantity) <= 0
+    ) {
+
+        message.innerText =
+            "Please enter a valid quantity.";
+
+
+        container.innerHTML =
+            "";
+
+
+        return;
+
+    }
+
+
+    /* =================================================
+       VALIDATE ESTIMATED PEOPLE
+    ================================================= */
+
+    if (
+        !estimatedMeals ||
+        Number(estimatedMeals) <= 0
+    ) {
+
+        message.innerText =
+            "Please enter the quantity to calculate estimated people served.";
+
+
+        container.innerHTML =
+            "";
+
+
+        calculateMeals();
+
+
+        return;
+
+    }
+
+
+    /* =================================================
+       VALIDATE PICKUP ADDRESS
+    ================================================= */
+
+    if (!pickupAddress) {
+
+        message.innerText =
+            "Please enter the pickup address.";
+
+
+        container.innerHTML =
+            "";
+
+
+        return;
+
+    }
+
+
+    button.disabled =
+        true;
+
+
+    button.innerText =
+        "Finding NGOs...";
+
+
+    message.innerText =
+        "Finding suitable verified NGOs...";
+
+
+    container.innerHTML =
+        "";
+
+
+    try {
+
+
+        /*
+         * Send estimated people served
+         * instead of raw quantity.
+         */
+
+        const url =
+            "/api/ngos/recommend" +
+            "?estimatedMeals=" +
+            encodeURIComponent(
+                estimatedMeals
+            ) +
+            "&pickupAddress=" +
+            encodeURIComponent(
+                pickupAddress
+            );
+
+
+        const response =
+            await fetch(
+                url
+            );
+
+
+        const ngos =
+            await response.json();
+
+
+        console.log(
+            "NGO Recommendations:",
+            ngos
+        );
+
+
+        if (!response.ok) {
+
+            message.innerText =
+                ngos.message ||
+                "Failed to get recommendations.";
+
+
+            return;
+
+        }
+
+
+        if (
+            !ngos ||
+            ngos.length === 0
+        ) {
+
+            message.innerText =
+                "No verified NGOs found.";
+
+
+            return;
+
+        }
+
+
+        message.innerText =
+            "Recommended verified NGOs:";
+
+
+        ngos.forEach(
+            (ngo, index) => {
+
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "recommendation-card";
+
+
+                card.innerHTML = `
+
+                    <h4>
+
+                        ${
+                            index === 0
+                                ? "Recommended: "
+                                : ""
+                        }
+
+                        ${ngo.name}
+
+                    </h4>
+
+
+                    <p>
+
+                        <strong>
+                            Address:
+                        </strong>
+
+                        ${
+                            ngo.address ||
+                            "Not available"
+                        }
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Operating Area:
+                        </strong>
+
+                        ${
+                            ngo.operatingArea ||
+                            "Not specified"
+                        }
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Capacity:
+                        </strong>
+
+                        ${
+                            ngo.capacity ||
+                            0
+                        }
+
+                        people
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Required People:
+                        </strong>
+
+                        ${
+                            estimatedMeals
+                        }
+
+                    </p>
+
+
+                    <p class="recommendation-score">
+
+                        Recommendation Score:
+                        ${ngo.score}
+
+                    </p>
+
+
+                    <button
+                        type="button"
+                        class="select-ngo-btn"
+                        onclick="selectNGO('${ngo._id}')"
+                    >
+
+                        Select NGO
+
+                    </button>
+
+                `;
+
+
+                container.appendChild(
+                    card
+                );
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "NGO Recommendation Error:",
+            error
+        );
+
+
+        message.innerText =
+            "Failed to connect to server.";
+
+
+    } finally {
+
+        button.disabled =
+            false;
+
+
+        button.innerText =
+            "Get NGO Recommendations";
+
+    }
+
+}
+
+
+/* =====================================================
+   SELECT RECOMMENDED NGO
+===================================================== */
+
+function selectNGO(id) {
+
+    const select =
+        document.getElementById(
+            "ngo"
+        );
+
+
+    select.value =
+        id;
+
+
+    select.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "center"
+
+    });
+
+
+    document.getElementById(
+        "recommendationMessage"
+    ).innerText =
+        "NGO selected successfully.";
+
+}
+
+
+/* =====================================================
+   QUANTITY CHANGE
+===================================================== */
+
+document
+    .getElementById(
+        "quantity"
+    )
+    .addEventListener(
+        "input",
+        calculateMeals
+    );
+
+
+/* =====================================================
+   UNIT CHANGE
+===================================================== */
+
+document
+    .getElementById(
+        "unit"
+    )
+    .addEventListener(
+        "change",
+        calculateMeals
+    );
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+async function initializeDonationForm() {
+
+    const params = new URLSearchParams(window.location.search);
+
+    const foodName = params.get("foodName") || "";
+    const requestId = params.get("requestId") || "";
+    const selectedNGO = params.get("ngo") || "";
+
+    // Fill food name
+    document.getElementById("foodName").value = foodName;
+
+    // Fill request ID
+    document.getElementById("requestId").value = requestId;
+
+    // Load NGOs before selecting the requested NGO
+    await loadNGOs();
+
+    // Select the requesting NGO
+    document.getElementById("ngo").value = selectedNGO;
+
+    // Display request information
+    if (requestId && foodName) {
+        const info = document.getElementById("foodRequestInfo");
+
+        info.textContent =
+            "You are responding to an NGO request for " + foodName + ".";
+
+        info.style.display = "block";
+    }
+}
+
+initializeDonationForm();
+
+</script>
+
+
+</body>
+
+</html>

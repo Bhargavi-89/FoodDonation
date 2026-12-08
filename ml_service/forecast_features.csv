@@ -1,0 +1,5 @@
+weekStart,ngo,foodName,unit,totalRequested,weekOfYear,month,previousWeekDemand,previous2WeekDemand,previous3WeekDemand
+2026-10-12 00:00:00+00:00,6a9c1af12e153c66f7b4d0c5,biryani,kg,20,42,10,,,
+2026-10-26 00:00:00+00:00,6a9c1af12e153c66f7b4d0c5,chapathi curry,meals,100,44,10,,,
+2026-10-19 00:00:00+00:00,6a9c1af12e153c66f7b4d0c5,rice,meals,100,43,10,,,
+2026-09-21 00:00:00+00:00,6a9c1af12e153c66f7b4d0c5,rice,packets,20,39,9,,,

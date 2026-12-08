@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Admin Settings</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .settings-section {
+            margin-top: 30px;
+            max-width: 700px;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-card h2 {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .save-btn,
+        .reset-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .save-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/admin-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/users">
+            Users
+        </a>
+
+        <a href="/ngo-verification">
+            NGO Verification
+        </a>
+
+        <a href="/volunteer-verification">
+            Volunteer Verification
+        </a>
+
+        <a href="/admin-donations">
+            Donations
+        </a>
+
+        <a href="/reports">
+            Reports
+        </a>
+
+        <a href="/settings">
+            Settings
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+
+        <div class="header">
+
+            <h1>
+                Admin Settings
+            </h1>
+
+            <p>
+                Manage basic system settings.
+            </p>
+
+        </div>
+
+
+        <div class="settings-section">
+
+
+            <!-- ================= SYSTEM SETTINGS ================= -->
+
+            <div class="settings-card">
+
+                <h2>
+                    System Settings
+                </h2>
+
+
+                <div class="form-group">
+
+                    <label>
+                        System Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="systemName"
+                        value="Food Donation"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        System Description
+                    </label>
+
+                    <textarea
+                        id="systemDescription"
+                    >AI-Driven Food Donation and Distribution Management System</textarea>
+
+                </div>
+
+
+                <button
+                    class="save-btn"
+                    onclick="saveSettings()">
+
+                    Save Settings
+
+                </button>
+
+
+                <button
+                    class="reset-btn"
+                    onclick="resetSettings()">
+
+                    Reset
+
+                </button>
+
+
+                <div
+                    id="message"
+                    class="message">
+                </div>
+
+            </div>
+
+
+            <!-- ================= ADMIN ACCOUNT ================= -->
+
+            <div class="settings-card">
+
+                <h2>
+                    Admin Account
+                </h2>
+
+                <p>
+                    <strong>Email:</strong>
+                    admin@foodbridge.com
+                </p>
+
+                <p>
+                    <strong>Role:</strong>
+                    Administrator
+                </p>
+
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ==========================================
+// Save Settings
+// ==========================================
+
+function saveSettings() {
+
+    const systemName =
+        document.getElementById("systemName").value;
+
+    const systemDescription =
+        document.getElementById("systemDescription").value;
+
+
+    if (!systemName.trim()) {
+
+        document.getElementById("message").innerText =
+            "System name cannot be empty.";
+
+        return;
+
+    }
+
+
+    // Save settings locally
+    localStorage.setItem(
+        "systemName",
+        systemName
+    );
+
+    localStorage.setItem(
+        "systemDescription",
+        systemDescription
+    );
+
+
+    document.getElementById("message").innerText =
+        "Settings saved successfully.";
+
+}
+
+
+// ==========================================
+// Reset Settings
+// ==========================================
+
+function resetSettings() {
+
+    document.getElementById("systemName").value =
+        "Food Donation";
+
+    document.getElementById("systemDescription").value =
+        "AI-Driven Food Donation and Distribution Management System";
+
+
+    document.getElementById("message").innerText =
+        "Settings reset.";
+
+}
+
+
+// ==========================================
+// Load Saved Settings
+// ==========================================
+
+function loadSettings() {
+
+    const savedName =
+        localStorage.getItem("systemName");
+
+    const savedDescription =
+        localStorage.getItem("systemDescription");
+
+
+    if (savedName) {
+
+        document.getElementById("systemName").value =
+            savedName;
+
+    }
+
+
+    if (savedDescription) {
+
+        document.getElementById("systemDescription").value =
+            savedDescription;
+
+    }
+
+}
+
+
+loadSettings();
+
+</script>
+
+
+</body>
+
+</html>

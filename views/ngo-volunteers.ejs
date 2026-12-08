@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>NGO Volunteers</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .volunteer-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .volunteer-card h3 {
+            margin-top: 0;
+        }
+
+        .volunteer-info {
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .assigned {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .picked {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .delivered {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .no-volunteers {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/ngo-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/ngo-details">
+            Organization Details
+        </a>
+
+        <a href="/food-requests">
+            Food Requests
+        </a>
+
+        <a href="/received-donations">
+            Received Donations
+        </a>
+
+        <a href="/ngo-volunteers">
+            Volunteers
+        </a>
+
+        <a href="/ngo-profile">
+            Profile
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+        <div class="header">
+
+            <h1>Volunteers</h1>
+
+            <p>
+                View volunteers assigned to your food donations.
+            </p>
+
+        </div>
+
+
+        <div id="volunteerList">
+
+            <p>
+                Loading volunteers...
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// =====================================================
+// LOAD NGO VOLUNTEERS
+// =====================================================
+
+async function loadVolunteers() {
+
+    try {
+
+        const response =
+            await fetch("/api/ngos/volunteers", {
+                credentials: "include"
+            });
+
+
+        const data =
+            await response.json();
+
+
+        const list =
+            document.getElementById("volunteerList");
+
+
+        // Handle error
+
+        if (!response.ok) {
+
+            list.innerHTML = `
+                <div class="no-volunteers">
+                    <p>${data.message || "Failed to load volunteers."}</p>
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        // No volunteers
+
+        if (!data || data.length === 0) {
+
+            list.innerHTML = `
+                <div class="no-volunteers">
+
+                    <h3>
+                        No Volunteers Assigned
+                    </h3>
+
+                    <p>
+                        Volunteers will appear here
+                        when they accept your donation deliveries.
+                    </p>
+
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        // Display volunteers
+
+        list.innerHTML = data.map(donation => {
+
+            const volunteer =
+                donation.volunteer;
+
+
+            let statusClass = "";
+
+
+            if (
+                donation.status ===
+                "volunteer_assigned"
+            ) {
+
+                statusClass = "assigned";
+
+            }
+            else if (
+                donation.status ===
+                "picked_up"
+            ) {
+
+                statusClass = "picked";
+
+            }
+            else if (
+                donation.status ===
+                "delivered"
+            ) {
+
+                statusClass = "delivered";
+
+            }
+
+
+            return `
+
+                <div class="volunteer-card">
+
+                    <h3>
+                        Volunteer Details
+                    </h3>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Name:</strong>
+                        ${escapeHTML(
+                            volunteer?.name || "Not available"
+                        )}
+
+                    </p>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Email:</strong>
+                        ${escapeHTML(
+                            volunteer?.email || "Not available"
+                        )}
+
+                    </p>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Phone:</strong>
+                        ${escapeHTML(
+                            volunteer?.phone || "Not available"
+                        )}
+
+                    </p>
+
+
+                    <hr>
+
+
+                    <h3>
+                        Donation Details
+                    </h3>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Food:</strong>
+                        ${escapeHTML(
+                            donation.foodName || "Not available"
+                        )}
+
+                    </p>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Quantity:</strong>
+                        ${donation.quantity}
+                        ${escapeHTML(
+                            donation.unit || ""
+                        )}
+
+                    </p>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Pickup Address:</strong>
+                        ${escapeHTML(
+                            donation.pickupAddress || "Not available"
+                        )}
+
+                    </p>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Delivery Address:</strong>
+                        ${escapeHTML(
+                            donation.deliveryAddress || "Not available"
+                        )}
+
+                    </p>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Expiry:</strong>
+                        ${
+                            donation.expiryTime
+                            ? new Date(
+                                donation.expiryTime
+                            ).toLocaleString()
+                            : "Not available"
+                        }
+
+                    </p>
+
+
+                    <p class="volunteer-info">
+
+                        <strong>Status:</strong>
+
+                        <span class="status ${statusClass}">
+
+                            ${formatStatus(
+                                donation.status
+                            )}
+
+                        </span>
+
+                    </p>
+
+
+                </div>
+
+            `;
+
+        }).join("");
+
+
+    } catch (error) {
+
+        console.log(
+            "Volunteer Loading Error:",
+            error
+        );
+
+
+        document.getElementById(
+            "volunteerList"
+        ).innerHTML = `
+
+            <div class="no-volunteers">
+
+                <h3>
+                    Failed to Load Volunteers
+                </h3>
+
+                <p>
+                    Please try again.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+// =====================================================
+// FORMAT STATUS
+// =====================================================
+
+function formatStatus(status) {
+
+    const statusMap = {
+
+        volunteer_assigned:
+            "Volunteer Assigned",
+
+        picked_up:
+            "Food Picked Up",
+
+        delivered:
+            "Food Delivered"
+
+    };
+
+
+    return statusMap[status] || status;
+
+}
+
+
+// =====================================================
+// ESCAPE HTML
+// =====================================================
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+// =====================================================
+// LOAD DATA
+// =====================================================
+
+loadVolunteers();
+
+</script>
+
+</body>
+</html>

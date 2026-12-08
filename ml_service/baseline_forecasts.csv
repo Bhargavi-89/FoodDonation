@@ -1,0 +1,5 @@
+ngo,foodName,unit,forecastWeek,predictedDemand,status
+6a9c1af12e153c66f7b4d0c5,biryani,kg,,,Insufficient history: need at least 2 observed weeks
+6a9c1af12e153c66f7b4d0c5,chapathi curry,meals,,,Insufficient history: need at least 2 observed weeks
+6a9c1af12e153c66f7b4d0c5,rice,meals,,,Insufficient history: need at least 2 observed weeks
+6a9c1af12e153c66f7b4d0c5,rice,packets,,,Insufficient history: need at least 2 observed weeks

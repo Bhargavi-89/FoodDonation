@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verified NGOs</title>
+    <link rel="stylesheet" href="/dashboard.css">
+    <style>
+    .ngo-image-container {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid #43a047;
+    }
+
+    .ngo-profile-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        margin: 15px;
+    }
+
+
+    .select-ngo-btn {
+        display: inline-block;
+        padding: 11px 25px;
+        background: linear-gradient(135deg, #2e7d32, #43a047);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        box-shadow: 0 3px 8px rgba(46, 125, 50, 0.2);
+    }
+
+    .select-ngo-btn:hover {
+        background: linear-gradient(135deg, #1b5e20, #2e7d32);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(46, 125, 50, 0.3);
+    }
+
+    .select-ngo-btn:active {
+        transform: scale(0.97);
+    }
+
+    .select-ngo-btn:focus-visible {
+        outline: 3px solid #81c784;
+        outline-offset: 3px;
+    }
+</style>
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <div class="sidebar">
+        <div class="logo">Food Donation</div>
+
+        <a href="/donor-dashboard">Dashboard</a>
+        <a href="/donor-profile">My Profile</a>
+        <a href="/donate">Donate Food</a>
+        <a href="/my-donations">My Donations</a>
+        <a href="/verified-ngos">Verified NGOs</a>
+        <a href="/notifications">Notifications</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="main">
+
+        <div class="header">
+            <h1>Verified NGOs</h1>
+            <p>NGOs verified by the administrator.</p>
+        </div>
+
+        <div id="ngoList" class="cards">
+            <p>Loading verified NGOs...</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function loadVerifiedNGOs() {
+
+    try {
+        const response = await fetch("/api/ngos/verified");
+        const ngos = await response.json();
+
+        const ngoList = document.getElementById("ngoList");
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch NGOs");
+        }
+
+        if (ngos.length === 0) {
+            ngoList.innerHTML = "<p>No verified NGOs available.</p>";
+            return;
+        }
+
+        ngoList.innerHTML = ngos.map(ngo => `
+
+            <div class="card">
+
+                <div class="ngo-image-container">
+                    <img
+                        src="${ngo.profileImage || '/images/default-ngo.png'}"
+                        alt="${ngo.name}"
+                        class="ngo-profile-image"
+                        onerror="this.src='/images/default-ngo.png'"
+                    >
+                </div>
+
+                <h3>${ngo.name}</h3>
+
+                <p><strong>Email:</strong> ${ngo.email || "Not available"}</p>
+
+                <p><strong>Phone:</strong> ${ngo.phone || "Not available"}</p>
+
+                <p><strong>Address:</strong> ${ngo.address || "Not available"}</p>
+
+                <p><strong>Operating Area:</strong>
+                    ${ngo.operatingArea || "Not available"}
+                </p>
+
+                <p><strong>Food Capacity:</strong>
+                    ${ngo.capacity ?? "Not available"}
+                </p>
+
+                <p><strong>Status:</strong> ${ngo.status}</p>
+
+               <button type="submit" class="select-ngo-btn">
+    Select NGO
+</button>
+            </div>
+
+        `).join("");
+
+    } catch (error) {
+
+        console.log("NGO Loading Error:", error);
+
+        document.getElementById("ngoList").innerHTML =
+            "<p>Failed to load verified NGOs.</p>";
+    }
+}
+
+function selectNGO(id) {
+
+    window.location.href = "/donate?ngo=" + id;
+
+}
+
+
+loadVerifiedNGOs();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO Demand Prediction</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+        .main {
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+            color: #172033;
+        }
+
+        .header p {
+            color: #596579;
+            margin-top: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin: 24px 0 20px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #dce3ed;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .stat-card h3 {
+            color: #344054;
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0 0 12px;
+        }
+
+        .stat-card p {
+            color: #111827;
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+
+        .stat-card small {
+            color: #667085;
+        }
+
+        .prediction-panel {
+            background: #fff;
+            border: 1px solid #dce3ed;
+            border-radius: 13px;
+            padding: 24px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+            margin-top: 20px;
+        }
+
+        .prediction-panel h2 {
+            margin: 0 0 20px;
+            color: #172033;
+            font-size: 21px;
+        }
+
+        .prediction-layout .prediction-panel {
+            background: #effdf0;
+            border-color: #c8edce;
+        }
+
+        .predicted-box {
+            background: #dcf7df;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .predicted-box h3 {
+            color: #263b2b;
+            font-size: 17px;
+            margin: 0 0 10px;
+        }
+
+        .predicted-box p {
+            color: #111827;
+            font-size: 34px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .status-message {
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 9px;
+            background: #f0f5f1;
+            color: #344054;
+            line-height: 1.6;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .demand-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .demand-table th,
+        .demand-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border: 1px solid #e1e6ef;
+        }
+
+        .demand-table th {
+            background: #f0f2f7;
+            color: #172033;
+        }
+
+        .demand-table td {
+            color: #344054;
+        }
+
+        .actual-status,
+        .predicted-status {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .actual-status {
+            color: #08752b;
+            background: #d1fadf;
+        }
+
+        .predicted-status {
+            color: #175cd3;
+            background: #dbeafe;
+        }
+
+        @media (max-width: 850px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- NGO Sidebar -->
+    <div class="sidebar">
+        <div class="logo">Food Donation</div>
+
+        <a href="/ngo-dashboard">Dashboard</a>
+        <a href="/ngo-details">Organization Details</a>
+        <a href="/food-requests">Food Requests</a>
+        <a href="/demand-prediction">Demand Prediction</a>
+        <a href="/received-donations">Received Donations</a>
+        <a href="/ngo-volunteers">Volunteers</a>
+        <a href="/ngo-profile">Profile</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <div class="header">
+            <h1>NGO Demand Prediction</h1>
+            <p>Get next week's food demand forecast based on your past requests.</p>
+        </div>
+
+        <!-- Demand Summary Cards -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>This Week's Demand</h3>
+                <p id="thisWeekDemand">Loading...</p>
+                <small id="thisWeekDate"></small>
+            </div>
+
+            <div class="stat-card">
+                <h3>Last Week's Demand</h3>
+                <p id="lastWeekDemand">Loading...</p>
+                <small id="lastWeekDate"></small>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Weekly Demand</h3>
+                <p id="averageDemand">Loading...</p>
+                <small>Last 4 Weeks</small>
+            </div>
+
+        </div>
+
+        <!-- Real Historical Data Prediction -->
+        <div class="prediction-layout">
+
+            <div class="prediction-panel">
+                <h2>Next Week Prediction</h2>
+
+                <div class="predicted-box">
+                    <h3>Predicted Demand</h3>
+                    <p id="predictedDemand">Loading...</p>
+                </div>
+
+                <div id="predictionNote" class="status-message">
+                    Loading prediction...
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Experimental ML Forecast -->
+        <div class="prediction-panel" id="experimentalPanel">
+
+            <h2>Experimental ML Forecast</h2>
+
+            <div class="predicted-box">
+                <h3>Experimental Predicted Demand</h3>
+                <p id="experimentalDemand">Loading...</p>
+            </div>
+
+            <div class="status-message">
+
+                <p>
+                    <strong>Forecast Week:</strong>
+                    <span id="experimentalWeek">Loading...</span>
+                </p>
+
+                <p>
+                    <strong>Model:</strong>
+                    <span id="experimentalModel">Loading...</span>
+                </p>
+
+                <p id="experimentalNote"></p>
+
+            </div>
+        </div>
+
+        <!-- Weekly Summary -->
+        <div class="prediction-panel">
+
+            <h2>Weekly Summary</h2>
+
+            <div class="table-responsive">
+
+                <table class="demand-table">
+
+                    <thead>
+                        <tr>
+                            <th>Week Starting</th>
+                            <th>Total People to Feed</th>
+                            <th>Status</th>
+                            <th>Prediction</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="weeklySummaryBody">
+                        <tr>
+                            <td colspan="4">Loading weekly data...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// Format week date
+function formatWeek(date) {
+
+    if (!date) return "-";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+    });
+}
+
+
+// Fetch real-data prediction only once
+let predictionRequest = null;
+
+function getPredictionData() {
+
+    if (!predictionRequest) {
+
+        predictionRequest = fetch("/api/ngo-demand-predict")
+            .then(async response => {
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Unable to load prediction."
+                    );
+                }
+
+                return data;
+            });
+    }
+
+    return predictionRequest;
+}
+
+
+// Load real-data next week's prediction
+async function loadDemandPrediction() {
+
+    const predictionElement =
+        document.getElementById("predictedDemand");
+
+    const predictionNote =
+        document.getElementById("predictionNote");
+
+    try {
+
+        const data = await getPredictionData();
+
+        const predicted =
+            Number(data.estimatedPeopleToFeed);
+
+        predictionElement.textContent =
+            Number.isFinite(predicted)
+                ? predicted + " People"
+                : "Not available";
+
+        predictionNote.textContent =
+            data.note ||
+            data.method ||
+            "Baseline estimate based on recorded demand.";
+
+    } catch (error) {
+
+        predictionElement.textContent = "-";
+        predictionNote.textContent = error.message;
+
+        console.error("Real-data prediction error:", error);
+    }
+}
+
+
+// Load weekly historical demand and real-data prediction
+async function loadDemandHistory() {
+
+    const tbody =
+        document.getElementById("weeklySummaryBody");
+
+    try {
+
+        // Fetch historical demand
+        const response =
+            await fetch("/api/demand-history");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Unable to load demand history."
+            );
+        }
+
+        const weekly = Array.isArray(data.weeklyDemand)
+            ? data.weeklyDemand
+            : [];
+
+        const validWeeks = weekly
+            .filter(item =>
+                item.weekStart &&
+                item.totalPeopleToFeed !== null &&
+                item.totalPeopleToFeed !== undefined &&
+                Number.isFinite(Number(item.totalPeopleToFeed))
+            )
+            .sort((a, b) =>
+                new Date(a.weekStart) - new Date(b.weekStart)
+            );
+
+        if (validWeeks.length === 0) {
+            throw new Error(
+                "Weekly people-to-feed data is not available yet."
+            );
+        }
+
+        const latest =
+            validWeeks[validWeeks.length - 1];
+
+        const previous =
+            validWeeks.length > 1
+                ? validWeeks[validWeeks.length - 2]
+                : null;
+
+        const lastFour =
+            validWeeks.slice(-4);
+
+        const average =
+            lastFour.reduce(
+                (sum, item) =>
+                    sum + Number(item.totalPeopleToFeed),
+                0
+            ) / lastFour.length;
+
+        // This week's actual demand
+        document.getElementById("thisWeekDemand").textContent =
+            Number(latest.totalPeopleToFeed) + " People";
+
+        document.getElementById("thisWeekDate").textContent =
+            "Week of " + formatWeek(latest.weekStart);
+
+        // Last week's actual demand
+        document.getElementById("lastWeekDemand").textContent =
+            previous
+                ? Number(previous.totalPeopleToFeed) + " People"
+                : "-";
+
+        document.getElementById("lastWeekDate").textContent =
+            previous
+                ? "Week of " + formatWeek(previous.weekStart)
+                : "";
+
+        // Average of the last four available weeks
+        document.getElementById("averageDemand").textContent =
+            Math.round(average) + " People";
+
+        // Display actual historical records
+        tbody.innerHTML = "";
+
+        validWeeks.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const weekCell = document.createElement("td");
+            weekCell.textContent =
+                formatWeek(item.weekStart);
+
+            const demandCell = document.createElement("td");
+            demandCell.textContent =
+                Number(item.totalPeopleToFeed);
+
+            const statusCell = document.createElement("td");
+
+            const actualBadge = document.createElement("span");
+            actualBadge.className = "actual-status";
+            actualBadge.textContent = "Actual";
+
+            statusCell.appendChild(actualBadge);
+
+            const predictionCell = document.createElement("td");
+            predictionCell.textContent = "—";
+
+            row.appendChild(weekCell);
+            row.appendChild(demandCell);
+            row.appendChild(statusCell);
+            row.appendChild(predictionCell);
+
+            tbody.appendChild(row);
+        });
+
+        // Add real-data baseline prediction row
+        const predictionData = await getPredictionData();
+
+        const predictedValue =
+            Number(predictionData.estimatedPeopleToFeed);
+
+        if (
+            predictionData.forecastWeek &&
+            predictionData.estimatedPeopleToFeed !== null &&
+            predictionData.estimatedPeopleToFeed !== undefined &&
+            Number.isFinite(predictedValue)
+        ) {
+
+            const row = document.createElement("tr");
+
+            const weekCell = document.createElement("td");
+            weekCell.textContent =
+                formatWeek(predictionData.forecastWeek);
+
+            const demandCell = document.createElement("td");
+            demandCell.textContent = "—";
+
+            const statusCell = document.createElement("td");
+
+            const predictedBadge = document.createElement("span");
+            predictedBadge.className = "predicted-status";
+            predictedBadge.textContent = "Predicted";
+
+            statusCell.appendChild(predictedBadge);
+
+            const predictionCell = document.createElement("td");
+            predictionCell.textContent = predictedValue;
+
+            row.appendChild(weekCell);
+            row.appendChild(demandCell);
+            row.appendChild(statusCell);
+            row.appendChild(predictionCell);
+
+            tbody.appendChild(row);
+        }
+
+    } catch (error) {
+
+        console.error("Demand history error:", error);
+
+        document.getElementById("thisWeekDemand").textContent = "-";
+        document.getElementById("lastWeekDemand").textContent = "-";
+        document.getElementById("averageDemand").textContent = "-";
+
+        tbody.innerHTML = "";
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 4;
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+    }
+}
+
+
+// Load experimental ML forecast using synthetic data
+async function loadExperimentalForecast() {
+
+    const demandElement =
+        document.getElementById("experimentalDemand");
+
+    const weekElement =
+        document.getElementById("experimentalWeek");
+
+    const modelElement =
+        document.getElementById("experimentalModel");
+
+    const noteElement =
+        document.getElementById("experimentalNote");
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:5003/predict-experimental"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Experimental forecast unavailable."
+            );
+        }
+
+        const predicted =
+            Number(data.estimatedPeopleToFeed);
+
+        if (!Number.isFinite(predicted)) {
+            throw new Error("Experimental prediction is not available.");
+        }
+
+        demandElement.textContent =
+            predicted + " People";
+
+        weekElement.textContent =
+            formatWeek(data.forecastWeek);
+
+        modelElement.textContent =
+            "Experimental Random Forest Regression";
+
+        noteElement.textContent =
+            data.note ||
+            "Experimental prediction using synthetic data. Not validated against genuine NGO demand.";
+
+    } catch (error) {
+
+        demandElement.textContent = "-";
+        weekElement.textContent = "-";
+
+        modelElement.textContent =
+            "Experimental Random Forest Regression";
+
+        noteElement.textContent = error.message;
+
+        console.error("Experimental forecast error:", error);
+    }
+}
+
+
+// Load dashboard data
+loadDemandPrediction();
+loadDemandHistory();
+loadExperimentalForecast();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>NGO Profile</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .profile-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 800px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .profile-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+
+        .profile-field {
+            flex: 1;
+        }
+
+        .profile-field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .profile-field input,
+        .profile-field textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .profile-field textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        input:disabled,
+        textarea:disabled {
+            background: #f3f3f3;
+            cursor: not-allowed;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .verified {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .button-row {
+            margin-top: 25px;
+        }
+
+        .button-row button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        #saveBtn {
+            background: #198754;
+            color: white;
+        }
+
+        #cancelBtn {
+            background: #6c757d;
+            color: white;
+        }
+
+        #editBtn {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+
+            .profile-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+
+        <a href="/ngo-dashboard">
+            Dashboard
+        </a>
+
+
+        <a href="/ngo-details">
+            Organization Details
+        </a>
+
+
+        <a href="/food-requests">
+            Food Requests
+        </a>
+
+
+        <a href="/received-donations">
+            Received Donations
+        </a>
+
+
+        <a href="/ngo-volunteers">
+            Volunteers
+        </a>
+
+
+        <a href="/ngo-profile">
+            Profile
+        </a>
+
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+
+        <div class="header">
+
+            <h1>NGO Profile</h1>
+
+            <p>
+                View and manage your NGO profile.
+            </p>
+
+        </div>
+
+
+
+        <div class="profile-card">
+
+
+            <!-- ================= PROFILE FORM ================= -->
+
+            <div class="profile-row">
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Organization Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        disabled
+                    >
+
+                </div>
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        disabled
+                    >
+
+                </div>
+
+
+            </div>
+
+
+
+            <div class="profile-row">
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Phone
+                    </label>
+
+                    <input
+                        type="text"
+                        id="phone"
+                        disabled
+                    >
+
+                </div>
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Registration Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="registrationNumber"
+                        disabled
+                    >
+
+                </div>
+
+
+            </div>
+
+
+
+            <div class="profile-row">
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Capacity
+                    </label>
+
+                    <input
+                        type="number"
+                        id="capacity"
+                        disabled
+                    >
+
+                </div>
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Operating Area
+                    </label>
+
+                    <input
+                        type="text"
+                        id="operatingArea"
+                        disabled
+                    >
+
+                </div>
+
+
+            </div>
+
+
+
+            <div class="profile-row">
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Address
+                    </label>
+
+                    <textarea
+                        id="address"
+                        disabled
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="profile-row">
+
+
+                <div class="profile-field">
+
+                    <label>
+                        Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        disabled
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ================= STATUS ================= -->
+
+            <div class="profile-row">
+
+                <div class="profile-field">
+
+                    <label>
+                        Verification Status
+                    </label>
+
+                    <span
+                        id="status"
+                        class="status"
+                    >
+                        Loading...
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ================= BUTTONS ================= -->
+
+            <div class="button-row">
+
+                <button
+                    id="editBtn"
+                    onclick="enableEdit()"
+                >
+                    Edit Profile
+                </button>
+
+
+                <button
+                    id="saveBtn"
+                    onclick="saveProfile()"
+                    style="display:none;"
+                >
+                    Save Changes
+                </button>
+
+
+                <button
+                    id="cancelBtn"
+                    onclick="cancelEdit()"
+                    style="display:none;"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+
+            <div
+                id="message"
+                class="message"
+            ></div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+
+// =====================================================
+// STORE ORIGINAL DATA
+// =====================================================
+
+let originalData = {};
+
+
+// =====================================================
+// LOAD NGO PROFILE
+// =====================================================
+
+async function loadProfile() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/ngos/profile",
+                {
+                    credentials: "include"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            document.getElementById(
+                "message"
+            ).textContent =
+                data.message ||
+                "Failed to load profile.";
+
+            return;
+
+        }
+
+
+        originalData = data;
+
+
+        document.getElementById(
+            "name"
+        ).value =
+            data.name || "";
+
+
+        document.getElementById(
+            "email"
+        ).value =
+            data.email || "";
+
+
+        document.getElementById(
+            "phone"
+        ).value =
+            data.phone || "";
+
+
+        document.getElementById(
+            "registrationNumber"
+        ).value =
+            data.registrationNumber || "";
+
+
+        document.getElementById(
+            "capacity"
+        ).value =
+            data.capacity || 0;
+
+
+        document.getElementById(
+            "operatingArea"
+        ).value =
+            data.operatingArea || "";
+
+
+        document.getElementById(
+            "address"
+        ).value =
+            data.address || "";
+
+
+        document.getElementById(
+            "description"
+        ).value =
+            data.description || "";
+
+
+        const statusElement =
+            document.getElementById(
+                "status"
+            );
+
+
+        statusElement.textContent =
+            formatStatus(data.status);
+
+
+        statusElement.className =
+            "status " + data.status;
+
+
+    } catch (error) {
+
+        console.log(
+            "Profile Loading Error:",
+            error
+        );
+
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "Failed to load profile.";
+
+    }
+
+}
+
+
+// =====================================================
+// FORMAT STATUS
+// =====================================================
+
+function formatStatus(status) {
+
+    if (status === "verified") {
+
+        return "Verified";
+
+    }
+
+    if (status === "pending") {
+
+        return "Pending";
+
+    }
+
+    if (status === "rejected") {
+
+        return "Rejected";
+
+    }
+
+    return status || "Unknown";
+
+}
+
+
+// =====================================================
+// ENABLE EDIT
+// =====================================================
+
+function enableEdit() {
+
+
+    document.getElementById(
+        "phone"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "capacity"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "operatingArea"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "address"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "description"
+    ).disabled = false;
+
+
+    document.getElementById(
+        "editBtn"
+    ).style.display = "none";
+
+
+    document.getElementById(
+        "saveBtn"
+    ).style.display = "inline-block";
+
+
+    document.getElementById(
+        "cancelBtn"
+    ).style.display = "inline-block";
+
+
+    document.getElementById(
+        "message"
+    ).textContent = "";
+
+}
+
+
+// =====================================================
+// CANCEL EDIT
+// =====================================================
+
+function cancelEdit() {
+
+
+    document.getElementById(
+        "phone"
+    ).value =
+        originalData.phone || "";
+
+
+    document.getElementById(
+        "capacity"
+    ).value =
+        originalData.capacity || 0;
+
+
+    document.getElementById(
+        "operatingArea"
+    ).value =
+        originalData.operatingArea || "";
+
+
+    document.getElementById(
+        "address"
+    ).value =
+        originalData.address || "";
+
+
+    document.getElementById(
+        "description"
+    ).value =
+        originalData.description || "";
+
+
+    disableEdit();
+
+}
+
+
+// =====================================================
+// DISABLE EDIT
+// =====================================================
+
+function disableEdit() {
+
+
+    document.getElementById(
+        "phone"
+    ).disabled = true;
+
+
+    document.getElementById(
+        "capacity"
+    ).disabled = true;
+
+
+    document.getElementById(
+        "operatingArea"
+    ).disabled = true;
+
+
+    document.getElementById(
+        "address"
+    ).disabled = true;
+
+
+    document.getElementById(
+        "description"
+    ).disabled = true;
+
+
+    document.getElementById(
+        "editBtn"
+    ).style.display = "inline-block";
+
+
+    document.getElementById(
+        "saveBtn"
+    ).style.display = "none";
+
+
+    document.getElementById(
+        "cancelBtn"
+    ).style.display = "none";
+
+}
+
+
+// =====================================================
+// SAVE PROFILE
+// =====================================================
+
+async function saveProfile() {
+
+
+    const updatedData = {
+
+        phone:
+            document.getElementById(
+                "phone"
+            ).value,
+
+        capacity:
+            document.getElementById(
+                "capacity"
+            ).value,
+
+        operatingArea:
+            document.getElementById(
+                "operatingArea"
+            ).value,
+
+        address:
+            document.getElementById(
+                "address"
+            ).value,
+
+        description:
+            document.getElementById(
+                "description"
+            ).value
+
+    };
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/ngos/profile",
+                {
+
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    credentials: "include",
+
+                    body:
+                        JSON.stringify(
+                            updatedData
+                        )
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            document.getElementById(
+                "message"
+            ).textContent =
+                result.message ||
+                "Failed to update profile.";
+
+            return;
+
+        }
+
+
+        originalData =
+            result.ngo;
+
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "Profile updated successfully.";
+
+
+        document.getElementById(
+            "status"
+        ).textContent =
+            formatStatus(
+                result.ngo.status
+            );
+
+
+        disableEdit();
+
+
+    } catch (error) {
+
+        console.log(
+            "Profile Update Error:",
+            error
+        );
+
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "Failed to update profile.";
+
+    }
+
+}
+
+
+// =====================================================
+// LOAD PROFILE WHEN PAGE OPENS
+// =====================================================
+
+loadProfile();
+
+</script>
+
+</body>
+
+</html>

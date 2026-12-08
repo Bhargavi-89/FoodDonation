@@ -1,0 +1,5 @@
+ngo,foodName,unit,latestObservedDemand,estimatedDemand,status
+6a9c1af12e153c66f7b4d0c5,biryani,kg,20,,Insufficient history
+6a9c1af12e153c66f7b4d0c5,chapathi curry,meals,100,,Insufficient history
+6a9c1af12e153c66f7b4d0c5,rice,meals,100,,Insufficient history
+6a9c1af12e153c66f7b4d0c5,rice,packets,20,,Insufficient history

@@ -1,0 +1,5 @@
+ngo,foodName,unit,observedWeeks,firstWeek,latestWeek,totalRecordedDemand,forecastReady,status
+6a9c1af12e153c66f7b4d0c5,biryani,kg,1,2026-10-12,2026-10-12,20,False,Collect more genuine weekly data
+6a9c1af12e153c66f7b4d0c5,chapathi curry,meals,1,2026-10-26,2026-10-26,100,False,Collect more genuine weekly data
+6a9c1af12e153c66f7b4d0c5,rice,meals,1,2026-10-19,2026-10-19,100,False,Collect more genuine weekly data
+6a9c1af12e153c66f7b4d0c5,rice,packets,1,2026-09-21,2026-09-21,20,False,Collect more genuine weekly data

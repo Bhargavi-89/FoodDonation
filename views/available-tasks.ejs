@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Available Tasks</title>
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+        .task-container {
+            padding: 20px;
+        }
+
+        .task-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .task-card h2 {
+            margin-top: 0;
+        }
+
+        .task-card p {
+            margin: 8px 0;
+        }
+
+        .priority-box {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .priority-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .priority-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .priority-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .accept-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .accept-btn:hover {
+            background: #218838;
+        }
+
+        .accept-btn:disabled {
+            background: #888;
+            cursor: not-allowed;
+        }
+
+        #message {
+            padding: 15px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/volunteer-dashboard">Dashboard</a>
+        <a href="/available-tasks">Available Tasks</a>
+        <a href="/my-assignments">My Assignments</a>
+        <a href="/delivery-history">Delivery History</a>
+        <a href="/volunteer-profile">Profile</a>
+        <a href="/logout">Logout</a>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <div class="header">
+
+            <h1>Available Tasks</h1>
+
+            <p>
+                View food donations that are ready for pickup and delivery.
+            </p>
+
+        </div>
+
+
+        <div class="task-container">
+
+            <div id="message">
+                Loading available tasks...
+            </div>
+
+            <div id="tasks"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function loadTasks() {
+
+    const tasksContainer =
+        document.getElementById("tasks");
+
+    const message =
+        document.getElementById("message");
+
+    try {
+
+        const response = await fetch(
+            "/api/donations/volunteer/available",
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        const data = await response.json();
+
+        console.log("Available Tasks Response:", data);
+
+        if (!response.ok) {
+
+            message.innerText =
+                data.message || "Failed to load tasks";
+
+            tasksContainer.innerHTML = "";
+
+            return;
+        }
+
+        let tasks = data;
+
+        tasksContainer.innerHTML = "";
+
+        if (!tasks || tasks.length === 0) {
+
+            message.innerText =
+                "No available food donation tasks.";
+
+            return;
+        }
+
+
+        /*
+         * ============================================
+         * SORT TASKS BY PRIORITY
+         * High -> Medium -> Low
+         * ============================================
+         */
+
+        const priorityOrder = {
+            "High": 3,
+            "Medium": 2,
+            "Low": 1
+        };
+
+        tasks.sort((a, b) => {
+
+            const priorityA =
+                priorityOrder[a.priorityLevel] || 0;
+
+            const priorityB =
+                priorityOrder[b.priorityLevel] || 0;
+
+            /*
+             * First sort by priority level
+             */
+            if (priorityA !== priorityB) {
+                return priorityB - priorityA;
+            }
+
+            /*
+             * If priority level is same,
+             * higher score comes first.
+             */
+            return (b.priorityScore || 0) -
+                   (a.priorityScore || 0);
+
+        });
+
+
+        message.innerText =
+            "Available food donation tasks:";
+
+
+        tasks.forEach(task => {
+
+            const card =
+                document.createElement("div");
+
+            card.className = "task-card";
+
+
+            /*
+             * ============================================
+             * PRIORITY CLASS
+             * ============================================
+             */
+
+            let priorityClass = "priority-low";
+
+            if (task.priorityLevel === "High") {
+                priorityClass = "priority-high";
+            }
+            else if (task.priorityLevel === "Medium") {
+                priorityClass = "priority-medium";
+            }
+
+
+            /*
+             * ============================================
+             * PRIORITY DISPLAY
+             * ============================================
+             */
+
+            const priorityLevel =
+                task.priorityLevel || "Low";
+
+            const priorityScore =
+                task.priorityScore || 0;
+
+
+            /*
+             * ============================================
+             * ESTIMATED PEOPLE SERVED
+             * ============================================
+             */
+
+            const estimatedMeals =
+                task.estimatedMeals || 0;
+
+
+            card.innerHTML = `
+
+                <h2>${task.foodName}</h2>
+
+
+                <div class="priority-box ${priorityClass}">
+                    Priority: ${priorityLevel}
+                    (${priorityScore})
+                </div>
+
+
+                <p>
+                    <strong>Quantity:</strong>
+                    ${task.quantity} ${task.unit}
+                </p>
+
+
+                <p>
+                    <strong>Estimated People Served:</strong>
+                    ${estimatedMeals}
+                </p>
+
+
+                <p>
+                    <strong>Description:</strong>
+                    ${task.description || "No description"}
+                </p>
+
+
+                <p>
+                    <strong>Pickup Address:</strong>
+                    ${task.pickupAddress}
+                </p>
+
+
+                <p>
+                    <strong>Delivery Address:</strong>
+                    ${task.deliveryAddress || "Not available"}
+                </p>
+
+
+                <p>
+                    <strong>Expiry Time:</strong>
+                    ${new Date(task.expiryTime).toLocaleString()}
+                </p>
+
+
+                <p>
+                    <strong>Donor:</strong>
+                    ${task.donor
+                        ? task.donor.name
+                        : "N/A"}
+                </p>
+
+
+                <p>
+                    <strong>NGO:</strong>
+                    ${task.ngo
+                        ? task.ngo.name
+                        : "N/A"}
+                </p>
+
+
+                <button
+                    class="accept-btn"
+                    onclick="acceptTask('${task._id}', this)">
+                    Accept Task
+                </button>
+
+            `;
+
+
+            tasksContainer.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Load Tasks Error:",
+            error
+        );
+
+        message.innerText =
+            "Failed to connect to server.";
+
+    }
+
+}
+
+
+/* =====================================================
+   ACCEPT TASK
+===================================================== */
+
+async function acceptTask(id, button) {
+
+    try {
+
+        // Prevent multiple clicks
+        button.disabled = true;
+
+        button.innerText =
+            "Accepting...";
+
+
+        console.log(
+            "Accepting task:",
+            id
+        );
+
+
+        const response = await fetch(
+            "/api/donations/volunteer/accept/" + id,
+            {
+                method: "POST",
+
+                credentials: "include",
+
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+
+        const data =
+            await response.json();
+
+
+        console.log(
+            "Accept Task Response:",
+            data
+        );
+
+
+        if (response.ok) {
+
+            document.getElementById(
+                "message"
+            ).innerText =
+                "Task accepted successfully.";
+
+
+            /*
+             * Remove the accepted task
+             * from the page.
+             */
+
+            const card =
+                button.closest(".task-card");
+
+
+            if (card) {
+                card.remove();
+            }
+
+
+            /*
+             * Check whether other tasks
+             * are still available.
+             */
+
+            const remainingTasks =
+                document.querySelectorAll(
+                    ".task-card"
+                );
+
+
+            if (remainingTasks.length === 0) {
+
+                document.getElementById(
+                    "message"
+                ).innerText =
+                    "No available food donation tasks.";
+
+            }
+
+        }
+        else {
+
+            document.getElementById(
+                "message"
+            ).innerText =
+                data.message ||
+                "Failed to accept task.";
+
+
+            button.disabled = false;
+
+            button.innerText =
+                "Accept Task";
+
+        }
+
+    }
+    catch (error) {
+
+        console.error(
+            "Accept Task Error:",
+            error
+        );
+
+
+        document.getElementById(
+            "message"
+        ).innerText =
+            "Failed to connect to server.";
+
+
+        button.disabled = false;
+
+        button.innerText =
+            "Accept Task";
+
+    }
+
+}
+
+
+loadTasks();
+
+</script>
+
+</body>
+</html>

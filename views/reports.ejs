@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Donation | Reports</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+        body {
+            background: #f3f7f4;
+            font-family: Arial, sans-serif;
+        }
+
+        .main {
+            padding: 30px;
+        }
+
+        /* Reports header */
+        .header {
+            background: linear-gradient(120deg, #e8f5e9, #ffffff);
+            padding: 30px;
+            border-radius: 18px;
+            border-left: 6px solid #2e7d32;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: #246b35;
+            font-size: 34px;
+            margin: 0 0 10px;
+        }
+
+        .header p {
+            color: #68766c;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* Report sections */
+        .report-section {
+            margin-top: 25px;
+        }
+
+        .report-group {
+            margin-bottom: 38px;
+        }
+
+        .report-group h2 {
+            font-size: 22px;
+            color: #26382c;
+            margin-bottom: 20px;
+            padding-left: 12px;
+            border-left: 4px solid #43a047;
+        }
+
+        /* Cards layout */
+        .report-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+        }
+
+        /* Individual cards */
+        .report-card {
+            background: #ffffff;
+            padding: 25px 18px;
+            border-radius: 15px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            text-align: center;
+            border-top: 4px solid #43a047;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        .report-card h3 {
+            color: #526257;
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 14px;
+        }
+
+        .report-number {
+            color: #236b36;
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        /* Section-specific colours */
+        .user-card {
+            border-top-color: #43a047;
+        }
+
+        .ngo-card {
+            border-top-color: #2196a8;
+        }
+
+        .donation-card {
+            border-top-color: #e6a23c;
+        }
+
+        .ngo-card .report-number {
+            color: #168093;
+        }
+
+        .donation-card .report-number {
+            color: #c48625;
+        }
+
+        /* Message */
+        .message {
+            margin-top: 20px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #b3261e;
+            background: #ffebee;
+            font-weight: 600;
+            display: none;
+        }
+
+        .message:not(:empty) {
+            display: block;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .main {
+                padding: 18px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 27px;
+            }
+
+            .report-cards {
+                grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+                gap: 13px;
+            }
+
+            .report-card {
+                padding: 20px 12px;
+            }
+
+            .report-number {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/admin-dashboard">Dashboard</a>
+        <a href="/users">Users</a>
+        <a href="/ngo-verification">NGO Verification</a>
+        <a href="/volunteer-verification">Volunteer Verification</a>
+        <a href="/admin-donations">Donations</a>
+        <a href="/reports" class="active">Reports</a>
+        <a href="/settings">Settings</a>
+        <a href="/logout">Logout</a>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+        <div class="header">
+            <h1>Reports</h1>
+            <p>Monitor users, verified NGOs, volunteers and food donation activities.</p>
+        </div>
+
+        <div class="report-section">
+
+            <!-- USER STATISTICS -->
+            <div class="report-group">
+
+                <h2>User Statistics</h2>
+
+                <div class="report-cards">
+
+                    <div class="report-card user-card">
+                        <h3>Total Donors</h3>
+                        <div id="donors" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card user-card">
+                        <h3>Total Volunteers</h3>
+                        <div id="volunteers" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card user-card">
+                        <h3>Verified Volunteers</h3>
+                        <div id="verifiedVolunteers" class="report-number">-</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- NGO STATISTICS -->
+            <div class="report-group">
+
+                <h2>NGO Statistics</h2>
+
+                <div class="report-cards">
+
+                    <div class="report-card ngo-card">
+                        <h3>Total NGOs</h3>
+                        <div id="totalNGOs" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card ngo-card">
+                        <h3>Verified NGOs</h3>
+                        <div id="verifiedNGOs" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card ngo-card">
+                        <h3>Pending NGOs</h3>
+                        <div id="pendingNGOs" class="report-number">-</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- DONATION STATISTICS -->
+            <div class="report-group">
+
+                <h2>Donation Statistics</h2>
+
+                <div class="report-cards">
+
+                    <div class="report-card donation-card">
+                        <h3>Total Donations</h3>
+                        <div id="totalDonations" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card donation-card">
+                        <h3>Pending</h3>
+                        <div id="pendingDonations" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card donation-card">
+                        <h3>Accepted</h3>
+                        <div id="acceptedDonations" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card donation-card">
+                        <h3>Volunteer Assigned</h3>
+                        <div id="assignedDonations" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card donation-card">
+                        <h3>Picked Up</h3>
+                        <div id="pickedUpDonations" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card donation-card">
+                        <h3>Delivered</h3>
+                        <div id="deliveredDonations" class="report-number">-</div>
+                    </div>
+
+                    <div class="report-card donation-card">
+                        <h3>Rejected</h3>
+                        <div id="rejectedDonations" class="report-number">-</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="message" class="message"></div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+async function loadReports() {
+
+    try {
+
+        const response = await fetch("/api/admin/reports");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to load reports");
+        }
+
+        // USER STATISTICS
+        document.getElementById("donors").innerText =
+            data.users.donors;
+
+        document.getElementById("volunteers").innerText =
+            data.users.volunteers;
+
+        document.getElementById("verifiedVolunteers").innerText =
+            data.users.verifiedVolunteers;
+
+        // NGO STATISTICS
+        document.getElementById("totalNGOs").innerText =
+            data.ngos.total;
+
+        document.getElementById("verifiedNGOs").innerText =
+            data.ngos.verified;
+
+        document.getElementById("pendingNGOs").innerText =
+            data.ngos.pending;
+
+        // DONATION STATISTICS
+        document.getElementById("totalDonations").innerText =
+            data.donations.total;
+
+        document.getElementById("pendingDonations").innerText =
+            data.donations.pending;
+
+        document.getElementById("acceptedDonations").innerText =
+            data.donations.accepted;
+
+        document.getElementById("assignedDonations").innerText =
+            data.donations.assigned;
+
+        document.getElementById("pickedUpDonations").innerText =
+            data.donations.pickedUp;
+
+        document.getElementById("deliveredDonations").innerText =
+            data.donations.delivered;
+
+        document.getElementById("rejectedDonations").innerText =
+            data.donations.rejected;
+
+    } catch (error) {
+
+        console.log("Reports Error:", error);
+
+        document.getElementById("message").innerText =
+            "Failed to load reports.";
+
+    }
+
+}
+
+loadReports();
+
+</script>
+
+</body>
+</html>

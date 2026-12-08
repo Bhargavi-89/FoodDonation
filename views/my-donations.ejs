@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Donations</title>
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+        .donation-container {
+            padding: 20px;
+        }
+
+        .donation-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .donation-card h2 {
+            margin-top: 0;
+        }
+
+        .donation-card p {
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .priority {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        #message {
+            padding: 15px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .rating-section {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f1f8f2;
+    border-radius: 10px;
+    border: 1px solid #c8e6c9;
+}
+
+.rating-section h3 {
+    color: #2e7d32;
+    margin-top: 0;
+}
+
+.rating-section label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.rating-section select,
+.rating-section textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.rating-section textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.rating-section button {
+    margin-top: 12px;
+    padding: 10px 18px;
+    background: #43a047;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.rating-section button:hover {
+    background: #2e7d32;
+}
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <div class="sidebar">
+        <div class="logo">Food Donation</div>
+
+        <a href="/donor-dashboard">Dashboard</a>
+        <a href="/donate-food">Donate Food</a>
+        <a href="/my-donations">My Donations</a>
+        <a href="/verified-ngos">Verified NGOs</a>
+        <a href="/donor-profile">Profile</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1>My Donations</h1>
+            <p>Track the food donations you have made.</p>
+        </div>
+
+        <div class="donation-container">
+            <div id="message">Loading donations...</div>
+            <div id="donations"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+async function loadDonations() {
+    try {
+        const response = await fetch("/api/donations/my-donations");
+        const data = await response.json();
+
+        const container = document.getElementById("donations");
+        const message = document.getElementById("message");
+
+        if (!response.ok) {
+            message.innerText =
+                data.message || "Failed to load donations.";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        if (!Array.isArray(data) || data.length === 0) {
+            message.innerText = "You have not made any donations yet.";
+            return;
+        }
+
+        message.innerText = "Your donations:";
+
+        data.forEach(donation => {
+            const card = document.createElement("div");
+            card.className = "donation-card";
+
+            const priorityLevel = donation.priorityLevel || "Low";
+
+            const priorityClass =
+                priorityLevel.toLowerCase() === "high"
+                    ? "priority-high"
+                    : priorityLevel.toLowerCase() === "medium"
+                        ? "priority-medium"
+                        : "priority-low";
+
+            card.innerHTML = `
+                <h2>${donation.foodName}</h2>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    ${donation.quantity} ${donation.unit}
+                </p>
+
+                <p>
+                    <strong>Estimated People Served:</strong>
+                    ${donation.estimatedMeals || 0}
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    <span class="priority ${priorityClass}">
+                        ${priorityLevel}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Priority Score:</strong>
+                    ${donation.priorityScore ?? 0}/100
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    ${donation.description || "No description"}
+                </p>
+
+                <p>
+                    <strong>Pickup Address:</strong>
+                    ${donation.pickupAddress || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Delivery Address:</strong>
+                    ${donation.deliveryAddress || "Not available"}
+                </p>
+
+                <p>
+                    <strong>NGO:</strong>
+                    ${donation.ngo ? donation.ngo.name : "N/A"}
+                </p>
+
+                <p>
+                    <strong>Expiry Time:</strong>
+                    ${donation.expiryTime
+                        ? new Date(donation.expiryTime).toLocaleString()
+                        : "Not available"}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status">${donation.status}</span>
+                </p>
+
+                ${donation.status === "delivered" ? `
+    <div class="rating-section">
+        <h3>Rate Volunteer</h3>
+        <p>How was your delivery experience?</p>
+
+        <label for="stars-${donation._id}">Select Rating:</label>
+        <select id="stars-${donation._id}">
+            <option value="">Choose stars</option>
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Very Good</option>
+            <option value="3">3 - Good</option>
+            <option value="2">2 - Fair</option>
+            <option value="1">1 - Poor</option>
+        </select>
+
+        <label for="feedback-${donation._id}">Feedback:</label>
+        <textarea
+            id="feedback-${donation._id}"
+            placeholder="Write your feedback..."
+            maxlength="300"
+        ></textarea>
+
+        <button
+            type="button"
+            onclick="submitVolunteerRating('${donation._id}')"
+        >
+            Submit Rating
+        </button>
+
+        <p id="rating-message-${donation._id}"></p>
+    </div>
+` : ""}
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        console.log("My Donations Error:", error);
+        document.getElementById("message").innerText =
+            "Failed to connect to server.";
+    }
+}
+
+
+
+
+
+async function submitVolunteerRating(donationId) {
+    const stars = document.getElementById("stars-" + donationId).value;
+    const feedback = document.getElementById("feedback-" + donationId).value;
+    const message = document.getElementById("rating-message-" + donationId);
+
+    if (!stars) {
+        message.innerText = "Please select a star rating.";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "/api/donations/rate-volunteer/" + donationId,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    stars: stars,
+                    feedback: feedback
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.ok) {
+            message.innerText = "Thank you! Your rating was submitted.";
+            document.getElementById("stars-" + donationId).disabled = true;
+            document.getElementById("feedback-" + donationId).disabled = true;
+        } else {
+            message.innerText = data.message || "Could not submit rating.";
+        }
+
+    } catch (error) {
+        console.log("Rating Error:", error);
+        message.innerText = "Failed to connect to server.";
+    }
+}
+loadDonations();
+</script>
+</body>
+</html>

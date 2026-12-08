@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Food Donation</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f7f8f7;
+            color: #292d2a;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            height: 64px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e8e5;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #2e7d32;
+        }
+
+        /* Main */
+
+        .main {
+            min-height: calc(100vh - 64px - 55px);
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 45px 20px;
+        }
+
+        .login-box {
+            width: 390px;
+
+            background: #ffffff;
+
+            border: 1px solid #e1e5e1;
+            border-radius: 8px;
+
+            padding: 32px 34px;
+
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .login-box h1 {
+            font-size: 25px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #292d2a;
+        }
+
+        .intro {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 27px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 7px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            height: 43px;
+
+            border: 1px solid #d4d9d4;
+            border-radius: 5px;
+
+            padding: 0 12px;
+
+            font-size: 14px;
+            color: #333;
+
+            outline: none;
+            background: #ffffff;
+        }
+
+        input:focus {
+            border-color: #43a047;
+            box-shadow: 0 0 0 2px rgba(67, 160, 71, 0.10);
+        }
+
+        input::placeholder {
+            color: #aaa;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 43px;
+
+            border: none;
+            border-radius: 5px;
+
+            background: #43a047;
+            color: #ffffff;
+
+            font-size: 15px;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            margin-top: 4px;
+        }
+
+        .login-button:hover {
+            background: #2e7d32;
+        }
+
+        .bottom-text {
+            text-align: center;
+            margin-top: 22px;
+
+            font-size: 14px;
+            color: #777;
+        }
+
+        .bottom-text a {
+            color: #2e7d32;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .bottom-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+
+        .footer {
+            height: 55px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-top: 1px solid #e5e8e5;
+
+            background: #ffffff;
+
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .login-box {
+                padding: 28px 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </nav>
+
+    </header>
+
+
+    <main class="main">
+
+        <div class="login-box">
+
+            <h1>Login</h1>
+
+            <p class="intro">
+                Sign in to manage your donations and account.
+            </p>
+
+            <form action="/login" method="POST">
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="login-button"
+                >
+                    Login
+                </button>
+
+            </form>
+
+
+            <p class="bottom-text">
+                Don't have an account?
+                <a href="/register">Create an account</a>
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <footer class="footer">
+        © 2026 Food Donation.
+    </footer>
+
+</body>
+</html>

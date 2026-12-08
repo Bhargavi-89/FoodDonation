@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>User Management</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .users-section {
+            margin-top: 30px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-card h3 {
+            margin-top: 0;
+        }
+
+        .user-info {
+            margin: 8px 0;
+        }
+
+        .role {
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .verified {
+            color: green;
+        }
+
+        .pending {
+            color: orange;
+        }
+
+        .rejected {
+            color: red;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/admin-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/users">
+            Users
+        </a>
+
+        <a href="/ngo-verification">
+            NGO Verification
+        </a>
+
+        <a href="/volunteer-verification">
+            Volunteer Verification
+        </a>
+
+        <a href="/admin-donations">
+            Donations
+        </a>
+
+        <a href="/reports">
+            Reports
+        </a>
+
+        <a href="/settings">
+            Settings
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+
+        <div class="header">
+
+            <h1>
+                User Management
+            </h1>
+
+            <p>
+                View all registered donors, volunteers and administrators.
+            </p>
+
+        </div>
+
+
+        <div class="users-section">
+
+
+            <div id="userList">
+
+                <p>
+                    Loading users...
+                </p>
+
+            </div>
+
+
+            <div
+                id="message"
+                class="message">
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ===============================
+// Load Users
+// ===============================
+
+async function loadUsers() {
+
+    try {
+
+        const response =
+            await fetch("/api/admin/users");
+
+
+        const users =
+            await response.json();
+
+
+        const userList =
+            document.getElementById("userList");
+
+
+        if (!response.ok) {
+
+            userList.innerHTML =
+                "<p>Failed to load users.</p>";
+
+            return;
+
+        }
+
+
+        if (users.length === 0) {
+
+            userList.innerHTML =
+                "<p>No registered users found.</p>";
+
+            return;
+
+        }
+
+
+        userList.innerHTML = "";
+
+
+        users.forEach(user => {
+
+
+            const card =
+                document.createElement("div");
+
+
+            card.className =
+                "user-card";
+
+
+            const createdDate =
+                user.createdAt
+                    ? new Date(user.createdAt).toLocaleDateString()
+                    : "Not available";
+
+
+            card.innerHTML = `
+
+                <h3>
+                    ${user.name}
+                </h3>
+
+
+                <div class="user-info">
+
+                    <strong>Email:</strong>
+                    ${user.email}
+
+                </div>
+
+
+                <div class="user-info">
+
+                    <strong>Phone:</strong>
+                    ${user.phone}
+
+                </div>
+
+
+                <div class="user-info">
+
+                    <strong>Role:</strong>
+
+                    <span class="role">
+                        ${user.role}
+                    </span>
+
+                </div>
+
+
+                <div class="user-info">
+
+                    <strong>Status:</strong>
+
+                    <span class="status ${user.status}">
+
+                        ${user.status}
+
+                    </span>
+
+                </div>
+
+
+                <div class="user-info">
+
+                    <strong>Registered On:</strong>
+                    ${createdDate}
+
+                </div>
+
+            `;
+
+
+            userList.appendChild(card);
+
+        });
+
+
+    } catch (error) {
+
+        console.log(
+            "Load Users Error:",
+            error
+        );
+
+
+        document.getElementById("userList").innerHTML =
+            "<p>Unable to load users.</p>";
+
+    }
+
+}
+
+
+// Load users when page opens
+
+loadUsers();
+
+
+</script>
+
+
+</body>
+
+</html>

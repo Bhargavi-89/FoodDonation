@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Notifications</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .notifications-section {
+            margin-top: 30px;
+            max-width: 900px;
+        }
+
+        .notification-card {
+            background: white;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border-left: 5px solid #007bff;
+        }
+
+        .notification-card.unread {
+            background: #eef6ff;
+        }
+
+        .notification-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .notification-message {
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .notification-date {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .notification-actions {
+            margin-top: 10px;
+        }
+
+        .read-btn,
+        .read-all-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .read-btn {
+            background: #007bff;
+        }
+
+        .read-all-btn {
+            background: #28a745;
+            margin-bottom: 20px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            color: #777;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/donor-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/donor-profile">
+            My Profile
+        </a>
+
+        <a href="/donate">
+            Donate Food
+        </a>
+
+        <a href="/my-donations">
+            My Donations
+        </a>
+
+        <a href="/verified-ngos">
+            Verified NGOs
+        </a>
+
+        <a href="/notifications">
+            Notifications
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- MAIN -->
+
+    <div class="main">
+
+        <div class="header">
+
+            <div class="notification-header">
+
+                <div>
+
+                    <h1>
+                        Notifications
+                    </h1>
+
+                    <p>
+                        Stay updated about your food donations.
+                    </p>
+
+                </div>
+
+                <button
+                    class="read-all-btn"
+                    onclick="markAllRead()">
+
+                    Mark All as Read
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="notifications-section">
+
+            <div id="notificationsContainer">
+
+                <div class="empty-message">
+                    Loading notifications...
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ======================================================
+// LOAD NOTIFICATIONS
+// ======================================================
+
+async function loadNotifications() {
+
+    const container =
+        document.getElementById(
+            "notificationsContainer"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/notifications",
+                {
+                    credentials: "include"
+                }
+            );
+
+
+        const notifications =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                notifications.message ||
+                "Failed to load notifications"
+            );
+
+        }
+
+
+        if (
+            !notifications ||
+            notifications.length === 0
+        ) {
+
+            container.innerHTML = `
+                <div class="empty-message">
+                    No notifications yet.
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        container.innerHTML = "";
+
+
+        notifications.forEach(
+            notification => {
+
+                const card =
+                    document.createElement("div");
+
+                card.className =
+                    "notification-card" +
+                    (
+                        notification.isRead
+                            ? ""
+                            : " unread"
+                    );
+
+
+                const date =
+                    new Date(
+                        notification.createdAt
+                    );
+
+
+                card.innerHTML = `
+
+                    <div class="notification-title">
+                        ${notification.title}
+                    </div>
+
+                    <div class="notification-message">
+                        ${notification.message}
+                    </div>
+
+                    <div class="notification-date">
+                        ${date.toLocaleString()}
+                    </div>
+
+                    ${
+                        notification.isRead
+                        ? ""
+                        : `
+                            <div class="notification-actions">
+
+                                <button
+                                    class="read-btn"
+                                    onclick="markAsRead('${notification._id}')">
+
+                                    Mark as Read
+
+                                </button>
+
+                            </div>
+                        `
+                    }
+
+                `;
+
+
+                container.appendChild(card);
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Notification Error:",
+            error
+        );
+
+
+        container.innerHTML = `
+            <div class="empty-message">
+                Failed to load notifications.
+            </div>
+        `;
+
+    }
+
+}
+
+
+// ======================================================
+// MARK ONE AS READ
+// ======================================================
+
+async function markAsRead(id) {
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/notifications/" +
+                id +
+                "/read",
+                {
+                    method: "PUT",
+                    credentials: "include"
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Failed to update notification"
+            );
+
+        }
+
+
+        loadNotifications();
+
+
+    } catch (error) {
+
+        console.error(
+            "Mark Read Error:",
+            error
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// MARK ALL AS READ
+// ======================================================
+
+async function markAllRead() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/notifications/read-all",
+                {
+                    method: "PUT",
+                    credentials: "include"
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.message ||
+                "Failed to update notifications"
+            );
+
+        }
+
+
+        loadNotifications();
+
+
+    } catch (error) {
+
+        console.error(
+            "Mark All Read Error:",
+            error
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// LOAD ON PAGE OPEN
+// ======================================================
+
+window.addEventListener(
+    "load",
+    function () {
+
+        loadNotifications();
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

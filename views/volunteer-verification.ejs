@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Volunteer Verification</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .volunteer-section {
+            margin-top: 30px;
+        }
+
+        .volunteer-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .volunteer-card h3 {
+            margin-top: 0;
+        }
+
+        .volunteer-info {
+            margin: 8px 0;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .pending {
+            color: orange;
+        }
+
+        .verify-btn,
+        .reject-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .verify-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .reject-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/admin-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/users">
+            Users
+        </a>
+
+        <a href="/ngo-verification">
+            NGO Verification
+        </a>
+
+        <a href="/volunteer-verification">
+            Volunteer Verification
+        </a>
+
+        <a href="/admin-donations">
+            Donations
+        </a>
+
+        <a href="/reports">
+            Reports
+        </a>
+
+        <a href="/settings">
+            Settings
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- MAIN -->
+
+    <div class="main">
+
+        <div class="header">
+
+            <h1>
+                Volunteer Verification
+            </h1>
+
+            <p>
+                Verify or reject registered volunteers.
+            </p>
+
+        </div>
+
+
+        <div class="volunteer-section">
+
+            <h2>
+                Pending Volunteer Verification
+            </h2>
+
+            <div id="volunteerList">
+
+                <p>
+                    Loading volunteers...
+                </p>
+
+            </div>
+
+            <div
+                id="message"
+                class="message">
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// =====================================
+// LOAD PENDING VOLUNTEERS
+// =====================================
+
+async function loadVolunteers() {
+
+    try {
+
+        const response =
+            await fetch("/api/admin/volunteers");
+
+        const volunteers =
+            await response.json();
+
+
+        const volunteerList =
+            document.getElementById("volunteerList");
+
+
+        if (!response.ok) {
+
+            volunteerList.innerHTML =
+                "<p>Failed to load volunteers.</p>";
+
+            return;
+
+        }
+
+
+        if (volunteers.length === 0) {
+
+            volunteerList.innerHTML =
+                "<p>No pending volunteers.</p>";
+
+            return;
+
+        }
+
+
+        volunteerList.innerHTML = "";
+
+
+        volunteers.forEach(volunteer => {
+
+            const card =
+                document.createElement("div");
+
+            card.className =
+                "volunteer-card";
+
+
+            card.innerHTML = `
+
+                <h3>
+                    ${volunteer.name}
+                </h3>
+
+                <div class="volunteer-info">
+                    <strong>Email:</strong>
+                    ${volunteer.email}
+                </div>
+
+                <div class="volunteer-info">
+                    <strong>Phone:</strong>
+                    ${volunteer.phone}
+                </div>
+
+                <div class="volunteer-info pending">
+                    <strong>Status:</strong>
+                    ${volunteer.status}
+                </div>
+
+                <br>
+
+                <button
+                    class="verify-btn"
+                    onclick="verifyVolunteer('${volunteer._id}')">
+                    Verify
+                </button>
+
+                <button
+                    class="reject-btn"
+                    onclick="rejectVolunteer('${volunteer._id}')">
+                    Reject
+                </button>
+
+            `;
+
+
+            volunteerList.appendChild(card);
+
+        });
+
+
+    } catch (error) {
+
+        console.log(
+            "Load Volunteer Error:",
+            error
+        );
+
+        document.getElementById("volunteerList").innerHTML =
+            "<p>Unable to load volunteers.</p>";
+
+    }
+
+}
+
+
+
+// =====================================
+// VERIFY VOLUNTEER
+// =====================================
+
+async function verifyVolunteer(id) {
+
+    const remarks =
+        prompt(
+            "Enter verification remarks:",
+            "Volunteer verified by admin"
+        );
+
+
+    if (remarks === null) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/admin/volunteer/verify/${id}`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        remarks
+                    })
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        document.getElementById("message").innerText =
+            result.message;
+
+
+        if (response.ok) {
+
+            loadVolunteers();
+
+        }
+
+
+    } catch (error) {
+
+        console.log(
+            "Verify Volunteer Error:",
+            error
+        );
+
+    }
+
+}
+
+
+
+// =====================================
+// REJECT VOLUNTEER
+// =====================================
+
+async function rejectVolunteer(id) {
+
+    const remarks =
+        prompt(
+            "Enter rejection reason:",
+            "Volunteer verification rejected"
+        );
+
+
+    if (remarks === null) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/admin/volunteer/reject/${id}`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        remarks
+                    })
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        document.getElementById("message").innerText =
+            result.message;
+
+
+        if (response.ok) {
+
+            loadVolunteers();
+
+        }
+
+
+    } catch (error) {
+
+        console.log(
+            "Reject Volunteer Error:",
+            error
+        );
+
+    }
+
+}
+
+
+
+// =====================================
+// LOAD WHEN PAGE OPENS
+// =====================================
+
+loadVolunteers();
+
+</script>
+
+</body>
+
+</html>

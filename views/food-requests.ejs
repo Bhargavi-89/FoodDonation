@@ -1,0 +1,1298 @@
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Food Requests</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+
+            height: 70px;
+
+            background: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 30px;
+
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+        }
+
+        .logo {
+
+            font-size: 24px;
+
+            font-weight: bold;
+
+            color: #2e7d32;
+
+        }
+
+        .dashboard-link {
+
+            text-decoration: none;
+
+            color: #2e7d32;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+
+            width: 90%;
+
+            max-width: 1100px;
+
+            margin: 35px auto;
+
+        }
+
+
+        .heading {
+
+            margin-bottom: 25px;
+
+        }
+
+        .heading h1 {
+
+            font-size: 28px;
+
+            color: #222;
+
+        }
+
+        .heading p {
+
+            margin-top: 8px;
+
+            color: #777;
+
+        }
+
+
+        /* =========================
+           CARD
+        ========================= */
+
+        .card {
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 12px;
+
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .card h2 {
+
+            font-size: 21px;
+
+            margin-bottom: 20px;
+
+            color: #333;
+
+        }
+
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(2, 1fr);
+
+            gap: 18px;
+
+        }
+
+
+        .field {
+
+            display: flex;
+
+            flex-direction: column;
+
+        }
+
+
+        .field.full {
+
+            grid-column: span 2;
+
+        }
+
+
+        .field label {
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            color: #555;
+
+            margin-bottom: 7px;
+
+        }
+
+
+        .field input,
+
+        .field select,
+
+        .field textarea {
+
+            padding: 12px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 7px;
+
+            font-size: 15px;
+
+            outline: none;
+
+        }
+
+
+        .field input:focus,
+
+        .field select:focus,
+
+        .field textarea:focus {
+
+            border-color: #2e7d32;
+
+        }
+
+
+        .field textarea {
+
+            min-height: 100px;
+
+            resize: vertical;
+
+        }
+
+
+        .submit-btn {
+
+            margin-top: 20px;
+
+            padding: 12px 22px;
+
+            border: none;
+
+            border-radius: 7px;
+
+            background: #2e7d32;
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+        }
+
+
+        .submit-btn:hover {
+
+            background: #256b2a;
+
+        }
+
+
+        .submit-btn:disabled {
+
+            background: #999;
+
+            cursor: not-allowed;
+
+        }
+
+
+        /* =========================
+           MESSAGE
+        ========================= */
+
+        .message {
+
+            margin-top: 15px;
+
+            font-weight: bold;
+
+        }
+
+
+        /* =========================
+           REQUEST CARDS
+        ========================= */
+
+        .requests-container {
+
+            display: grid;
+
+            grid-template-columns: repeat(2, 1fr);
+
+            gap: 20px;
+
+        }
+
+
+        .request-card {
+
+            border: 1px solid #e1e1e1;
+
+            border-radius: 10px;
+
+            padding: 20px;
+
+            background: #fff;
+
+        }
+
+
+        .request-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 15px;
+
+        }
+
+
+        .request-header h3 {
+
+            color: #333;
+
+            font-size: 19px;
+
+        }
+
+
+        .status {
+
+            padding: 6px 12px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+        }
+
+
+        .status.pending {
+
+            background: #fff3cd;
+
+            color: #856404;
+
+        }
+
+
+        .status.fulfilled {
+
+            background: #d4edda;
+
+            color: #155724;
+
+        }
+
+
+        .status.cancelled {
+
+            background: #f8d7da;
+
+            color: #721c24;
+
+        }
+
+
+        .request-info {
+
+            line-height: 1.8;
+
+            color: #555;
+
+            font-size: 14px;
+
+        }
+
+
+        .request-info strong {
+
+            color: #333;
+
+        }
+
+
+        .fulfill-btn {
+            margin-top: 15px;
+            margin-right: 8px;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #2e7d32;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .fulfill-btn:hover {
+            background: #256b2a;
+        }
+
+        .fulfill-btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .cancel-btn {
+
+            margin-top: 15px;
+
+            padding: 9px 15px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            background: #c62828;
+
+            color: white;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+        }
+
+
+        .cancel-btn:hover {
+
+            background: #a51f1f;
+
+        }
+
+
+        .empty-message {
+
+            text-align: center;
+
+            padding: 30px;
+
+            color: #777;
+
+            background: white;
+
+            border-radius: 10px;
+
+            border: 1px dashed #ccc;
+
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media(max-width: 750px) {
+
+            .form-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .field.full {
+
+                grid-column: span 1;
+
+            }
+
+            .requests-container {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================= -->
+
+    <div class="navbar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a
+            href="/ngo-dashboard"
+            class="dashboard-link"
+        >
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+
+    <div class="container">
+
+
+        <!-- =========================
+             PAGE HEADING
+        ========================= -->
+
+        <div class="heading">
+
+            <h1>Food Requests</h1>
+
+            <p>
+                Create and manage food requirements for your organization.
+            </p>
+
+        </div>
+
+
+
+        <!-- =========================
+             CREATE REQUEST
+        ========================= -->
+
+        
+
+        
+
+        <div class="card">
+
+            <h2>
+                Create Food Request
+            </h2>
+
+
+            <form id="foodRequestForm">
+
+
+                <div class="form-grid">
+
+
+                    <!-- FOOD NAME -->
+
+                    <div class="field">
+
+                        <label>
+                            Food Name *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="foodName"
+                            placeholder="Example: Rice"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <!-- QUANTITY -->
+
+                    <div class="field">
+
+                        <label>
+                            Quantity *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantity"
+                            min="1"
+                            placeholder="Example: 20"
+                            required
+                        >
+
+                    </div>
+
+
+
+
+
+
+                    <!-- UNIT -->
+
+                    <div class="field">
+
+                        <label>
+                            Unit
+                        </label>
+
+                        <select id="unit">
+
+                            <option value="kg">
+                                Kilograms (kg)
+                            </option>
+
+                            <option value="litres">
+                                Litres
+                            </option>
+
+                            <option value="meals">
+                                Meals
+                            </option>
+
+                            <option value="packets">
+                                Packets
+                            </option>
+
+                            <option value="boxes">
+                                Boxes
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    
+<!-- NUMBER OF PEOPLE TO FEED -->
+<div class="field">
+    <label for="peopleToFeed">
+        Number of People to Feed *
+    </label>
+    <input
+        type="number"
+        id="peopleToFeed"
+        min="1"
+        step="1"
+        placeholder="Example: 60"
+        required
+    >
+</div>
+
+                    
+
+
+
+
+                    <!-- REQUIRED DATE -->
+
+                    <div class="field">
+
+                        <label>
+                            Required Date *
+                        </label>
+
+                        <input
+                            type="date"
+                            id="requiredDate"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="field full">
+
+                        <label>
+                            Description
+                        </label>
+
+                        <textarea
+                            id="description"
+                            placeholder="Describe the food requirement..."
+                        ></textarea>
+
+                    </div>
+
+
+                </div>
+
+
+
+<!-- EXISTING CREATE REQUEST BUTTON -->
+<button
+    type="submit"
+    class="submit-btn"
+    id="submitBtn"
+>
+    Create Food Request
+</button>
+
+                <div
+                    class="message"
+                    id="message"
+                ></div>
+            
+
+
+            </form>
+
+        </div>
+
+
+        
+
+
+
+        <!-- =========================
+             MY REQUESTS
+        ========================= -->
+
+        <div class="card">
+
+            <h2>
+                My Food Requests
+            </h2>
+
+
+            <div
+                id="requestsContainer"
+                class="requests-container"
+            >
+
+                <div class="empty-message">
+                    Loading requests...
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+<script>
+
+
+// =====================================================
+// LOAD FOOD REQUESTS
+// =====================================================
+
+async function loadRequests() {
+
+    const container =
+        document.getElementById("requestsContainer");
+
+
+    try {
+
+        const response = await fetch(
+            "/api/ngos/food-requests",
+            {
+                credentials: "include"
+            }
+        );
+
+
+        const requests = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                requests.message ||
+                "Failed to load requests"
+            );
+
+        }
+
+
+        if (
+            !requests ||
+            requests.length === 0
+        ) {
+
+            container.innerHTML = `
+                <div class="empty-message">
+                    No food requests created yet.
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        container.innerHTML = "";
+
+
+        requests.forEach(request => {
+
+
+            const card =
+                document.createElement("div");
+
+
+            card.className =
+                "request-card";
+
+
+            const date =
+                new Date(
+                    request.requiredDate
+                );
+
+
+            const formattedDate =
+                date.toLocaleDateString();
+
+
+            card.innerHTML = `
+
+                <div class="request-header">
+
+                    <h3>
+                        ${escapeHTML(request.foodName)}
+                    </h3>
+
+                    <span
+                        class="status ${request.status}"
+                    >
+                        ${formatStatus(request.status)}
+                    </span>
+
+                </div>
+
+
+                <div class="request-info">
+
+                    <div>
+                        <strong>Quantity:</strong>
+                        ${request.quantity}
+                        ${escapeHTML(request.unit || "")}
+                    </div>
+
+                    <div>
+    <strong>People to Feed:</strong>
+    ${request.peopleToFeed ?? "Not specified"}
+</div>
+
+                    ${
+                        request.status === "fulfilled"
+                            ? `
+                                <div>
+                                    <strong>Actual Fulfilled Quantity:</strong>
+                                    ${request.fulfilledQuantity ?? "Not recorded"}
+                                    ${escapeHTML(request.unit || "")}
+                                </div>
+                                <div>
+                                    <strong>Fulfilled At:</strong>
+                                    ${
+                                        request.fulfilledAt
+                                            ? new Date(request.fulfilledAt).toLocaleString()
+                                            : "Not recorded"
+                                    }
+                                </div>
+                            `
+                            : ""
+                    }
+
+
+                    <div>
+                        <strong>Required Date:</strong>
+                        ${formattedDate}
+                    </div>
+
+
+                    <div>
+                        <strong>Description:</strong>
+                        ${escapeHTML(
+                            request.description ||
+                            "No description"
+                        )}
+                    </div>
+
+
+                    <div>
+                        <strong>Created:</strong>
+                        ${new Date(
+                            request.createdAt
+                        ).toLocaleDateString()}
+                    </div>
+
+                </div>
+
+
+                ${
+                    request.status === "pending" && request.isTestData !== true
+                    ? `
+                        <button
+                            class="fulfill-btn"
+                            onclick="fulfillRequest('${request._id}', '${escapeHTML(request.unit || "")}')"
+                        >
+                            Record Fulfilled Quantity
+                        </button>
+                    `
+                    : ""
+                }
+
+                ${
+                    request.status === "pending"
+                    ? `
+                        <button
+                            class="cancel-btn"
+                            onclick="cancelRequest('${request._id}')"
+                        >
+                            Cancel Request
+                        </button>
+                    `
+                    : ""
+                }
+                    
+
+            `;
+
+
+            container.appendChild(card);
+
+        });
+
+
+    }
+    catch (error) {
+
+        console.error(
+            "Load Requests Error:",
+            error
+        );
+
+
+        container.innerHTML = `
+
+            <div class="empty-message">
+
+                Failed to load food requests.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+
+// =====================================================
+// CREATE FOOD REQUEST
+// =====================================================
+
+
+document
+    .getElementById("foodRequestForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            const submitBtn =
+                document.getElementById(
+                    "submitBtn"
+                );
+
+            const message =
+                document.getElementById(
+                    "message"
+                );
+
+
+            const foodName =
+                document.getElementById(
+                    "foodName"
+                ).value.trim();
+
+
+            const quantity =
+                document.getElementById(
+                    "quantity"
+                ).value;
+
+
+            const unit =
+                document.getElementById(
+                    "unit"
+                ).value;
+
+
+            const requiredDate =
+                document.getElementById(
+                    "requiredDate"
+                ).value;
+
+
+            const description =
+                document.getElementById(
+                    "description"
+                ).value.trim();
+
+
+            submitBtn.disabled = true;
+
+            submitBtn.textContent =
+                "Creating...";
+
+
+            message.textContent = "";
+
+
+
+            try {
+
+
+                const response =
+                    await fetch(
+                        "/api/ngos/food-requests",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            credentials:
+                                "include",
+
+                            body:
+    JSON.stringify({
+
+        foodName,
+
+        quantity:
+            Number(quantity),
+
+        unit,
+
+        requiredDate,
+
+        peopleToFeed:
+            Number(
+                document.getElementById("peopleToFeed").value
+            ),
+
+        description
+
+    })
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.message ||
+                        "Failed to create request"
+                    );
+
+                }
+
+
+                message.textContent =
+                    "Food request created successfully.";
+
+                message.style.color =
+                    "green";
+
+
+                document
+                    .getElementById(
+                        "foodRequestForm"
+                    )
+                    .reset();
+
+
+                await loadRequests();
+
+
+            }
+            catch (error) {
+
+                console.error(
+                    "Create Request Error:",
+                    error
+                );
+
+
+                message.textContent =
+                    error.message;
+
+                message.style.color =
+                    "red";
+
+            }
+            finally {
+
+                submitBtn.disabled =
+                    false;
+
+                submitBtn.textContent =
+                    "Create Food Request";
+
+            }
+
+        }
+    );
+
+
+
+// =====================================================
+// RECORD FULFILLED FOOD QUANTITY
+// Requires PUT /api/ngos/food-requests/:id/fulfill
+// =====================================================
+
+async function fulfillRequest(id, unit) {
+    const enteredQuantity = prompt(
+        `Enter the actual quantity fulfilled (${unit || "units"}):`
+    );
+
+    if (enteredQuantity === null) {
+        return;
+    }
+
+    const fulfilledQuantity = Number(enteredQuantity.trim());
+
+    if (
+        enteredQuantity.trim() === "" ||
+        !Number.isFinite(fulfilledQuantity) ||
+        fulfilledQuantity < 0
+    ) {
+        alert("Please enter a valid quantity (zero or greater).");
+        return;
+    }
+
+    const confirmed = confirm(
+        `Record ${fulfilledQuantity} ${unit || "units"} as fulfilled? This will mark the request as fulfilled.`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/api/ngos/food-requests/${id}/fulfill`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ fulfilledQuantity })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Failed to record fulfilled quantity"
+            );
+        }
+
+        alert("Fulfilled quantity recorded successfully.");
+        await loadRequests();
+    } catch (error) {
+        console.error("Fulfill Request Error:", error);
+        alert(error.message || "Unable to record fulfilled quantity.");
+    }
+}
+
+
+// =====================================================
+// CANCEL FOOD REQUEST
+// =====================================================
+
+async function cancelRequest(id) {
+
+
+    const confirmed =
+        confirm(
+            "Are you sure you want to cancel this food request?"
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    try {
+
+
+        const response =
+            await fetch(
+                `/api/ngos/food-requests/${id}/cancel`,
+                {
+
+                    method: "PUT",
+
+                    credentials:
+                        "include"
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                "Failed to cancel request"
+            );
+
+        }
+
+
+        alert(
+            "Food request cancelled successfully."
+        );
+
+
+        await loadRequests();
+
+
+    }
+    catch (error) {
+
+        console.error(
+            "Cancel Request Error:",
+            error
+        );
+
+
+        alert(
+            error.message
+        );
+
+    }
+
+}
+
+
+
+// =====================================================
+// FORMAT STATUS
+// =====================================================
+
+function formatStatus(status) {
+
+    if (!status) {
+        return "Unknown";
+    }
+
+
+    return status
+        .charAt(0)
+        .toUpperCase() +
+        status
+            .slice(1)
+            .replace("_", " ");
+
+}
+
+
+
+// =====================================================
+// ESCAPE HTML
+// =====================================================
+
+function escapeHTML(value) {
+
+    const div =
+        document.createElement("div");
+
+    div.textContent =
+        value;
+
+    return div.innerHTML;
+
+}
+
+
+
+// =====================================================
+// INITIAL LOAD
+// =====================================================
+
+loadRequests();
+
+</script>
+
+
+</body>
+
+</html>

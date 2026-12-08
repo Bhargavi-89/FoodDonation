@@ -1,0 +1,11 @@
+{
+    "model": "Random Forest Regression",
+    "dataSource": "Synthetic data",
+    "totalSamples": 145,
+    "trainingSamples": 116,
+    "testSamples": 29,
+    "Accuracy": 82.76,
+    "Precision": 82.99,
+    "Recall": 82.76,
+    "F1_Score": 82.76
+}

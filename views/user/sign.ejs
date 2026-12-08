@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | Food Donation</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f7f8f7;
+            color: #292d2a;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            height: 64px;
+            background: #ffffff;
+
+            border-bottom: 1px solid #e5e8e5;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #2e7d32;
+        }
+
+        /* Main */
+
+        .main {
+            min-height: calc(100vh - 64px - 55px);
+
+            display: flex;
+            justify-content: center;
+
+            padding: 40px 20px;
+        }
+
+        .register-box {
+            width: 480px;
+
+            background: #ffffff;
+
+            border: 1px solid #e1e5e1;
+            border-radius: 8px;
+
+            padding: 32px 34px;
+
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+
+            align-self: flex-start;
+        }
+
+        .register-box h1 {
+            font-size: 25px;
+            font-weight: 600;
+
+            margin-bottom: 8px;
+
+            color: #292d2a;
+        }
+
+        .intro {
+            font-size: 14px;
+            color: #777;
+
+            margin-bottom: 25px;
+
+            line-height: 1.5;
+        }
+
+        .message {
+            background: #f1f8f2;
+
+            border: 1px solid #c8dfca;
+
+            color: #2e7d32;
+
+            padding: 10px 12px;
+
+            border-radius: 5px;
+
+            font-size: 14px;
+
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            margin-bottom: 7px;
+
+            color: #333;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+
+            border: 1px solid #d4d9d4;
+            border-radius: 5px;
+
+            padding: 11px 12px;
+
+            font-size: 14px;
+
+            color: #333;
+
+            background: #ffffff;
+
+            outline: none;
+        }
+
+        input,
+        select {
+            height: 43px;
+        }
+
+        textarea {
+            height: 85px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #43a047;
+
+            box-shadow: 0 0 0 2px rgba(67, 160, 71, 0.10);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #aaa;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        /* NGO section */
+
+        #ngoFields {
+            display: none;
+
+            border-top: 1px solid #e4e7e4;
+
+            margin-top: 7px;
+
+            padding-top: 20px;
+        }
+
+        .section-title {
+            font-size: 15px;
+
+            font-weight: 600;
+
+            color: #2e7d32;
+
+            margin-bottom: 17px;
+        }
+
+        .register-button {
+            width: 100%;
+            height: 43px;
+
+            border: none;
+            border-radius: 5px;
+
+            background: #43a047;
+            color: #ffffff;
+
+            font-size: 15px;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            margin-top: 5px;
+        }
+
+        .register-button:hover {
+            background: #2e7d32;
+        }
+
+        .bottom-text {
+            text-align: center;
+
+            margin-top: 21px;
+
+            font-size: 14px;
+
+            color: #777;
+        }
+
+        .bottom-text a {
+            color: #2e7d32;
+
+            text-decoration: none;
+
+            font-weight: 600;
+        }
+
+        .bottom-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+
+        .footer {
+            height: 55px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-top: 1px solid #e5e8e5;
+
+            background: #ffffff;
+
+            color: #888;
+
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .register-box {
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <header class="navbar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </nav>
+
+    </header>
+
+
+    <main class="main">
+
+        <div class="register-box">
+
+            <h1>Create an account</h1>
+
+            <p class="intro">
+                Register to donate food, support organizations,
+                or help with deliveries.
+            </p>
+
+
+            <% if (message) { %>
+
+                <p class="message">
+                    <%= message %>
+                </p>
+
+            <% } %>
+
+
+            <form action="/register" method="POST">
+
+                <div class="form-group">
+
+                    <label for="name">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter your phone number"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="role">
+                        Account Type
+                    </label>
+
+                    <select
+                        name="role"
+                        id="role"
+                        required
+                    >
+
+                        <option value="">
+                            Select account type
+                        </option>
+
+                        <option value="donor">
+                            Donor
+                        </option>
+
+                        <option value="ngo">
+                            NGO
+                        </option>
+
+                        <option value="volunteer">
+                            Volunteer
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div id="ngoFields">
+
+                    <div class="section-title">
+                        NGO Information
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="address">
+                            Address
+                        </label>
+
+                        <input
+                            type="text"
+                            name="address"
+                            id="address"
+                            placeholder="Enter NGO address"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="registrationNumber">
+                            Registration Number
+                        </label>
+
+                        <input
+                            type="text"
+                            name="registrationNumber"
+                            id="registrationNumber"
+                            placeholder="Enter registration number"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="description">
+                            Description
+                        </label>
+
+                        <textarea
+                            name="description"
+                            id="description"
+                            placeholder="Briefly describe your organization"
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="capacity">
+                            Food Handling Capacity
+                        </label>
+
+                        <input
+                            type="number"
+                            name="capacity"
+                            id="capacity"
+                            min="1"
+                            placeholder="Enter capacity"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="operatingArea">
+                            Operating Area
+                        </label>
+
+                        <input
+                            type="text"
+                            name="operatingArea"
+                            id="operatingArea"
+                            placeholder="Example: Ballari and nearby areas"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="register-button"
+                >
+                    Create Account
+                </button>
+
+            </form>
+
+
+            <p class="bottom-text">
+                Already have an account?
+                <a href="/login">Login</a>
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <footer class="footer">
+        © 2026 Food Donation. All rights reserved.
+    </footer>
+
+
+    <script>
+
+        const roleSelect =
+            document.getElementById("role");
+
+        const ngoFields =
+            document.getElementById("ngoFields");
+
+        const address =
+            document.getElementById("address");
+
+        const registrationNumber =
+            document.getElementById("registrationNumber");
+
+        const description =
+            document.getElementById("description");
+
+        const capacity =
+            document.getElementById("capacity");
+
+        const operatingArea =
+            document.getElementById("operatingArea");
+
+
+        function toggleNGOFields() {
+
+            if (roleSelect.value === "ngo") {
+
+                ngoFields.style.display = "block";
+
+                address.required = true;
+                registrationNumber.required = true;
+                description.required = true;
+                capacity.required = true;
+                operatingArea.required = true;
+
+            } else {
+
+                ngoFields.style.display = "none";
+
+                address.required = false;
+                registrationNumber.required = false;
+                description.required = false;
+                capacity.required = false;
+                operatingArea.required = false;
+
+                address.value = "";
+                registrationNumber.value = "";
+                description.value = "";
+                capacity.value = "";
+                operatingArea.value = "";
+            }
+        }
+
+
+        roleSelect.addEventListener(
+            "change",
+            toggleNGOFields
+        );
+
+
+        toggleNGOFields();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Admin Donations</title>
+
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+
+        .donations-section {
+            margin-top: 30px;
+        }
+
+        .donation-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .donation-card h3 {
+            margin-top: 0;
+        }
+
+        .donation-info {
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            background: #eee;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            Food Donation
+        </div>
+
+        <a href="/admin-dashboard">
+            Dashboard
+        </a>
+
+        <a href="/users">
+            Users
+        </a>
+
+        <a href="/ngo-verification">
+            NGO Verification
+        </a>
+
+        <a href="/volunteer-verification">
+            Volunteer Verification
+        </a>
+
+        <a href="/admin-donations">
+            Donations
+        </a>
+
+        <a href="/reports">
+            Reports
+        </a>
+
+        <a href="/settings">
+            Settings
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+
+        <div class="header">
+
+            <h1>
+                Donation Management
+            </h1>
+
+            <p>
+                Monitor all food donations and their current status.
+            </p>
+
+        </div>
+
+
+        <div class="donations-section">
+
+
+            <div id="donationList">
+
+                <p>
+                    Loading donations...
+                </p>
+
+            </div>
+
+
+            <div
+                id="message"
+                class="message">
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ==========================================
+// Load All Donations
+// ==========================================
+
+async function loadDonations() {
+
+    try {
+
+        const response =
+            await fetch("/api/donations/admin/all");
+
+
+        const donations =
+            await response.json();
+
+
+        const donationList =
+            document.getElementById("donationList");
+
+
+        if (!response.ok) {
+
+            donationList.innerHTML =
+                "<p>Failed to load donations.</p>";
+
+            return;
+
+        }
+
+
+        if (donations.length === 0) {
+
+            donationList.innerHTML =
+                "<p>No donations found.</p>";
+
+            return;
+
+        }
+
+
+        donationList.innerHTML = "";
+
+
+        donations.forEach(donation => {
+
+
+            const card =
+                document.createElement("div");
+
+
+            card.className =
+                "donation-card";
+
+
+            const donorName =
+                donation.donor
+                    ? donation.donor.name
+                    : "Not available";
+
+
+            const donorEmail =
+                donation.donor
+                    ? donation.donor.email
+                    : "Not available";
+
+
+            const ngoName =
+                donation.ngo
+                    ? donation.ngo.name
+                    : "Not available";
+
+
+            const volunteerName =
+                donation.volunteer
+                    ? donation.volunteer.name
+                    : "Not assigned";
+
+
+            const expiry =
+                donation.expiryTime
+                    ? new Date(
+                        donation.expiryTime
+                    ).toLocaleString()
+                    : "Not available";
+
+
+            const createdDate =
+                donation.createdAt
+                    ? new Date(
+                        donation.createdAt
+                    ).toLocaleString()
+                    : "Not available";
+
+
+            card.innerHTML = `
+
+                <h3>
+                    ${donation.foodName}
+                </h3>
+
+
+                <div class="donation-info">
+
+                    <strong>Quantity:</strong>
+                    ${donation.quantity}
+                    ${donation.unit || ""}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Description:</strong>
+                    ${donation.description || "Not provided"}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Donor:</strong>
+                    ${donorName}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Donor Email:</strong>
+                    ${donorEmail}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>NGO:</strong>
+                    ${ngoName}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Volunteer:</strong>
+                    ${volunteerName}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Pickup Address:</strong>
+                    ${donation.pickupAddress || "Not available"}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Delivery Address:</strong>
+                    ${donation.deliveryAddress || "Not available"}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Expiry:</strong>
+                    ${expiry}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Donated On:</strong>
+                    ${createdDate}
+
+                </div>
+
+
+                <div class="donation-info">
+
+                    <strong>Status:</strong>
+
+                    <span class="status">
+                        ${donation.status}
+                    </span>
+
+                </div>
+
+            `;
+
+
+            donationList.appendChild(card);
+
+        });
+
+
+    } catch (error) {
+
+        console.log(
+            "Admin Donations Error:",
+            error
+        );
+
+
+        document.getElementById("donationList").innerHTML =
+            "<p>Unable to load donations.</p>";
+
+    }
+
+}
+
+
+// ==========================================
+// Load Donations When Page Opens
+// ==========================================
+
+loadDonations();
+
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Requests from NGOs</title>
+    <link rel="stylesheet" href="/dashboard.css">
+
+    <style>
+        .request-card {
+            background: white;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .request-card h3 {
+            margin-top: 0;
+            text-transform: capitalize;
+        }
+
+        .request-card p {
+            margin: 8px 0;
+        }
+
+        .request-status {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 14px;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+
+        .donate-request-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #2e7d32;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .donate-request-btn:hover {
+            background: #256529;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <div class="sidebar">
+        <div class="logo">Food Donation</div>
+        <a href="/donor-dashboard">Dashboard</a>
+        <a href="/donor-profile">My Profile</a>
+        <a href="/my-donations">My Donations</a>
+        <a href="/verified-ngos">Verified NGOs</a>
+        <a href="/donor-food-requests">Food Requests from NGOs</a>
+        <a href="/notifications">Notifications</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="main">
+
+        <div class="header">
+            <h1>Food Requests from NGOs</h1>
+            <p>Help verified NGOs meet their food requirements.</p>
+        </div>
+
+        <div id="requests">
+            <p class="message">Loading food requests...</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+async function loadFoodRequests() {
+
+    const container = document.getElementById("requests");
+
+    try {
+
+        const response = await fetch("/api/ngos/donor-food-requests");
+
+        const requests = await response.json();
+
+        if (!response.ok) {
+            throw new Error(requests.message || "Unable to load requests");
+        }
+
+        if (!Array.isArray(requests) || requests.length === 0) {
+            container.innerHTML =
+                '<p class="message">No active food requests are available right now.</p>';
+            return;
+        }
+
+        container.innerHTML = requests.map(request => {
+
+            // Get NGO details
+            const ngoId = request.ngo?._id || request.ngo || "";
+
+            const ngoName = request.ngo?.name || "Verified NGO";
+
+            // Get food request details
+            const foodName = request.foodName || "";
+
+            const requestId = request._id || "";
+
+            // Prepare donation page URL
+            const params = new URLSearchParams();
+
+            params.set("ngo", String(ngoId));
+            params.set("foodName", String(foodName));
+            params.set("requestId", String(requestId));
+
+            const donateURL = "/donate?" + params.toString();
+
+            return `
+                <div class="request-card">
+
+                    <h3>${escapeHTML(foodName)}</h3>
+
+                    <p>
+                        <strong>NGO:</strong>
+                        ${escapeHTML(ngoName)}
+                    </p>
+
+                    <p>
+                        <strong>Quantity needed:</strong>
+                        ${escapeHTML(String(request.quantity ?? ""))}
+                        ${escapeHTML(request.unit || "")}
+                    </p>
+
+                    <p>
+                        <strong>People to feed:</strong>
+                        ${escapeHTML(String(request.peopleToFeed ?? "Not specified"))}
+                    </p>
+
+                    <p>
+                        <strong>Required date:</strong>
+                        ${request.requiredDate
+                            ? new Date(request.requiredDate).toLocaleDateString()
+                            : "Not specified"}
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        ${escapeHTML(request.description || "No description")}
+                    </p>
+
+                    <p class="request-status">
+                        Status: Pending
+                    </p>
+
+                    ${
+                        ngoId && requestId
+                        ? `<a href="${escapeHTML(donateURL)}" class="donate-request-btn">
+                                Donate for This Request
+                           </a>`
+                        : '<p class="message">Donation link unavailable. Request details are incomplete.</p>'
+                    }
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        container.innerHTML =
+            '<p class="message">Could not load food requests. Please check your login and try again.</p>';
+
+        console.error("Food request loading error:", error);
+
+    }
+}
+
+
+// Prevent HTML injection
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+
+}
+
+
+// Load requests
+loadFoodRequests();
+
+</script>
+
+</body>
+</html>
